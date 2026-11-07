@@ -7,7 +7,13 @@
 import type { Lead } from "../analyze/constants/lead";
 import type { AnalyzerMatch } from "../analyze/constants/types";
 import type { Usage } from "../cli/usage/types";
-import type { FileStatus, QueueMask } from "./constants";
+import type {
+  CampaignOrigin,
+  FileStatus,
+  LiveVerdict,
+  QueueMask,
+  RunStatus,
+} from "./constants";
 
 /** Un jugement du juge, pour une classe, tel que la file et le détail d'un lead le renvoient. */
 export interface Judgement {
@@ -54,6 +60,8 @@ export interface ListFilters {
   analyzer?: string;
   humanScore?: string;
   unjudged?: boolean;
+  untested?: boolean;
+  verdicts?: string[];
   showInventory?: boolean;
   showDuplicates?: boolean;
   showLiteral?: boolean;
@@ -252,6 +260,63 @@ export interface MatchRow {
   end_line: number;
   end_column: number;
   leads: number;
+}
+
+/** Une campagne de tests en live : le filtre qui a choisi les leads et la porte d'où elle est partie. */
+export interface Campaign {
+  id: number;
+  filter: Record<string, unknown>;
+  preset: string | null;
+  origin: CampaignOrigin;
+  created_at: number;
+}
+
+/** Une tentative de test en live d'un lead. */
+export interface Run {
+  id: number;
+  campaign_id: number;
+  lead_id: number;
+  class: string;
+  profile: string;
+  model: string;
+  tools: string[];
+  max_iterations: number;
+  run_budget_seconds: number;
+  context_chars: number;
+  started_at: number;
+  finished_at: number | null;
+  status: RunStatus;
+  verdict: LiveVerdict | null;
+  reason: string | null;
+  iterations: number | null;
+  duration_ms: number | null;
+  cost: number | null;
+}
+
+export type RunRow = Omit<Run, "tools"> & { tools: string };
+
+/** Ce qu'un moteur déclare à l'ouverture d'un run. */
+export type RunStart = Pick<
+  Run,
+  | "campaign_id"
+  | "lead_id"
+  | "class"
+  | "profile"
+  | "model"
+  | "tools"
+  | "max_iterations"
+  | "run_budget_seconds"
+  | "context_chars"
+>;
+
+/** Ce qu'un moteur déclare à la clôture d'un run. */
+export interface RunOutcome {
+  status: string;
+  verdict?: string;
+  reason?: string;
+  iterations?: number;
+  duration_ms?: number;
+  cost?: number;
 }
 
 /** Où vit la base du projet courant. */

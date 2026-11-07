@@ -64,6 +64,14 @@ function buildQueueWhere(filters: ListFilters): {
     where.push("l.verdict = $verdict");
     args.$verdict = filters.verdict;
   }
+  if (filters.verdicts?.length) {
+    where.push("l.verdict IN (SELECT value FROM json_each($verdicts))");
+    args.$verdicts = JSON.stringify(filters.verdicts);
+  }
+  if (filters.untested)
+    where.push(
+      "NOT EXISTS (SELECT 1 FROM runs r WHERE r.lead_id = l.id AND r.verdict IS NOT NULL)",
+    );
   if (filters.score) {
     where.push(
       "EXISTS (SELECT 1 FROM judgements j WHERE j.lead_id = l.id AND j.score = $score AND ($cls IS NULL OR j.class = $cls))",

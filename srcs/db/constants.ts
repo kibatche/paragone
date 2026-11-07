@@ -90,7 +90,70 @@ export const SCHEMA = [
 
   // usage_run
   `CREATE INDEX IF NOT EXISTS usage_run ON usage (run_id)`,
+
+  // campaigns
+  `CREATE TABLE IF NOT EXISTS campaigns (
+    id INTEGER PRIMARY KEY,
+    filter TEXT NOT NULL,
+    preset TEXT,
+    origin TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  ) STRICT`,
+
+  // runs
+  `CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY,
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    class TEXT NOT NULL,
+    profile TEXT NOT NULL,
+    model TEXT NOT NULL,
+    tools TEXT NOT NULL,
+    max_iterations INTEGER NOT NULL,
+    run_budget_seconds INTEGER NOT NULL,
+    context_chars INTEGER NOT NULL,
+    started_at INTEGER NOT NULL,
+    finished_at INTEGER,
+    status TEXT NOT NULL,
+    verdict TEXT,
+    reason TEXT,
+    iterations INTEGER,
+    duration_ms INTEGER,
+    cost REAL
+  ) STRICT`,
+
+  // runs_lead
+  `CREATE INDEX IF NOT EXISTS runs_lead ON runs (lead_id)`,
+
+  // runs_campaign
+  `CREATE INDEX IF NOT EXISTS runs_campaign ON runs (campaign_id)`,
 ];
+
+/** Verdicts d'un test en live : l'hypothèse du lead tient (CONFIRMED), reste ouverte (INCONCLUSIVE) ou tombe (DISMISSED). */
+export const LIVE_VERDICTS = [
+  "CONFIRMED",
+  "INCONCLUSIVE",
+  "DISMISSED",
+] as const;
+export type LiveVerdict = (typeof LIVE_VERDICTS)[number];
+
+/**
+ * Statut d'un run : `running` en cours ; `done` terminé avec un verdict ; `error` sortie invalide ou
+ * panne ; `budget` plafond d'itérations ou de durée atteint ; `environment` run refusé parce qu'il
+ * ne s'exécute pas dans l'environnement de son profil. Seul `done` porte un verdict.
+ */
+export const RUN_STATUSES = [
+  "running",
+  "done",
+  "error",
+  "budget",
+  "environment",
+] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+/** Les trois portes d'une campagne : le front, la commande Hermes, le tool de l'agent. */
+export const CAMPAIGN_ORIGINS = ["ui", "cli", "tool"] as const;
+export type CampaignOrigin = (typeof CAMPAIGN_ORIGINS)[number];
 
 /**
  * Leads jugeables pour la classe `$cls` : d'impact, canoniques, porteurs de la classe, et dont le
