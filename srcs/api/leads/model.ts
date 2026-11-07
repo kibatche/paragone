@@ -89,7 +89,15 @@ export const LeadsModel = {
     score: t.Optional(oneOf(JUDGE_SCORES)),
     analyzer: t.Optional(t.String()),
     human: t.Optional(oneOf(HUMAN_SCORES)),
+    verdicts: t.Optional(
+      t.String({
+        pattern: `^(${TAINT_VERDICTS.join("|")})(,(${TAINT_VERDICTS.join("|")}))*$`,
+        description:
+          "Verdicts de taint, séparés par des virgules ; la file garde les leads de l'un d'eux.",
+      }),
+    ),
     unjudged: flag,
+    untested: flag,
     q: t.Optional(
       t.String({
         description: "Sous-chaîne du chemin, du match ou du texte reconstruit.",

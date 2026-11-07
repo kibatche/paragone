@@ -25,6 +25,8 @@ import { jobs } from "./jobs";
 import { leads } from "./leads";
 import { meta } from "./meta";
 import { review } from "./review";
+import { rules } from "./rules";
+import { runs } from "./runs";
 import { source } from "./source";
 import { stats } from "./stats";
 import type { ApiOptions } from "./types";
@@ -42,6 +44,8 @@ const TAGS = [
     description: "Dossier à analyser, classes jugées et taille des lots.",
   },
   { name: "jobs", description: "Scan et juge lancés par l'API." },
+  { name: "runs", description: "Campagnes et runs de tests en live." },
+  { name: "rules", description: "Règles du programme, forme simplifiée." },
 ];
 
 function isApiPath(pathname: string): boolean {
@@ -105,6 +109,8 @@ export async function createApp(options: ApiOptions): Promise<Elysia> {
     .use(corpus)
     .use(catalog)
     .use(configuration)
+    .use(runs)
+    .use(rules)
     .use(jobs({ createClient: options.createJudgeClient ?? createJevClient }));
   app.use(
     await staticPlugin({ assets: publicDir, prefix: "/", indexHTML: true }),
