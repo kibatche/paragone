@@ -10,6 +10,8 @@ import {
   PARAGONE_DIR_NAME,
   PARAGONE_LOG_JSONL_NAME,
   PARAGONE_LOG_TXT_NAME,
+  EXPORT_SELECTS,
+  type ExportSelect,
 } from "./constants";
 import { isDirectory, isFile } from "../path_utils/path_utils";
 import { isClassesCorrect } from "./check_arguments";
@@ -18,13 +20,17 @@ import { isClassesCorrect } from "./check_arguments";
 export interface CliOptions {
   projectPath?: string;
   projectName?: string;
-  analyze?: string;
+  analyzeDir?: string[];
+  analyzeJxscout?: string[];
+  analyzeKatana?: string[];
   classes?: string[];
   scan: boolean;
   judge?: boolean;
   batch?: string;
   reset?: boolean;
   noninteractive?: boolean;
+  jsonl?: string;
+  exportSelect?: ExportSelect;
   serve?: boolean;
   host?: string;
   port?: string;
@@ -91,10 +97,17 @@ export const PersistentConfigSchema = z.object({
   public: z
     .string()
     .default(DEFAULT_PUBLIC_DIR)
-    .refine((p) => isDirectory(p), {
+    .refine((p) => p === DEFAULT_PUBLIC_DIR || isDirectory(p), {
       error: (iss) => `<public> : '${iss.input}' n'est pas un dossier.`,
     }),
 });
+
+/** Un chemin qui doit être un fichier ; `option` nomme l'option de la ligne de commande en cause. */
+function fileSchema(option: string) {
+  return z.string().refine((p) => isFile(p), {
+    error: (iss) => `<${option}> : '${iss.input}' n'est pas un fichier`,
+  });
+}
 
 const ProjectInputSchema = z.object({
   paragone_project_path: z
@@ -110,14 +123,19 @@ const ProjectInputSchema = z.object({
       error: (iss) =>
         `<classes> : [${(iss.input as string[]).join(" ")}] contient une ou plusieurs valeurs incorrectes.`,
     }),
-  analyze: z
-    .string()
-    .refine((p) => isDirectory(p) || isFile(p), {
-      error: (iss) =>
-        `<analyze> : '${iss.input}' n'est ni un fichier, ni un dossier`,
-    })
-    .optional(),
+  analyzeDir: z
+    .array(
+      z.string().refine((p) => isDirectory(p) || isFile(p), {
+        error: (iss) =>
+          `<analyze-dir> : '${iss.input}' n'est ni un fichier, ni un dossier`,
+      }),
+    )
+    .default([]),
+  analyzeJxscout: z.array(fileSchema("analyze-jxscout")).default([]),
+  analyzeKatana: z.array(fileSchema("analyze-katana")).default([]),
   scan: z.boolean().default(true),
+  jsonl: z.string().optional(),
+  exportSelect: z.enum(EXPORT_SELECTS).default("promising"),
   judge: z.boolean().default(false),
   serve: z.boolean().default(false),
   reset: z.boolean().default(false),
@@ -127,6 +145,12 @@ const ProjectInputSchema = z.object({
 export const PartialProjectSchema = PersistentConfigSchema.extend(
   ProjectInputSchema.shape,
 );
+
+/** Les sources de JS d'un scan : dossiers ou fichiers, bases jxscout, JSONL katana. */
+export type ScanSources = Pick<
+  z.output<typeof ProjectInputSchema>,
+  "analyzeDir" | "analyzeJxscout" | "analyzeKatana"
+>;
 
 export type PersistentConfig = z.infer<typeof PersistentConfigSchema>;
 

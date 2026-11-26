@@ -1,0 +1,348 @@
+[
+  {
+    "filePath": "import-scripts/files/1.js",
+    "analyzerName": "import-scripts",
+    "value": "importScripts(\"/static/a.js\", document.location.search.slice(1))",
+    "start": {
+      "line": 3,
+      "column": 0,
+      "index": 108
+    },
+    "end": {
+      "line": 3,
+      "column": 64,
+      "index": 172
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "analyzerName": "import-scripts",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "/static/a.js",
+        "taint": {
+          "verdict": "LITERAL_ONLY",
+          "sources": [],
+          "findings": [],
+          "omitted": {
+            "LITERAL": 1
+          },
+          "nodeCount": 1,
+          "kept": 0,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "importScripts(\"/static/a.js\", document.location.search.slice(1))",
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 0,
+                "index": 108
+              },
+              "end": {
+                "line": 3,
+                "column": 64,
+                "index": 172
+              }
+            },
+            "pattern": "/static/a.js",
+            "holes": [],
+            "holesMapped": false
+          }
+        }
+      },
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "import-scripts",
+        "slot": {
+          "kind": "call-argument",
+          "index": 1
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "importScripts(\"/static/a.js\", document.location.search.slice(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.search",
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 30,
+                  "index": 138
+                },
+                "end": {
+                  "line": 3,
+                  "column": 54,
+                  "index": 162
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "importScripts(\"/static/a.js\", document.location.search.slice(1))",
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 0,
+                "index": 108
+              },
+              "end": {
+                "line": 3,
+                "column": 64,
+                "index": 172
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "import-scripts/files/1.js",
+    "analyzerName": "import-scripts",
+    "value": "self.importScripts(document.location.hash.substr(1))",
+    "start": {
+      "line": 2,
+      "column": 0,
+      "index": 54
+    },
+    "end": {
+      "line": 2,
+      "column": 52,
+      "index": 106
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "import-scripts",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "self.importScripts(document.location.hash.substr(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 19,
+                  "index": 73
+                },
+                "end": {
+                  "line": 2,
+                  "column": 41,
+                  "index": 95
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "self.importScripts(document.location.hash.substr(1))",
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 0,
+                "index": 54
+              },
+              "end": {
+                "line": 2,
+                "column": 52,
+                "index": 106
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "import-scripts/files/1.js",
+    "analyzerName": "import-scripts",
+    "value": "this.importScripts(document.location.hash.slice(1))",
+    "start": {
+      "line": 4,
+      "column": 0,
+      "index": 174
+    },
+    "end": {
+      "line": 4,
+      "column": 51,
+      "index": 225
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "import-scripts",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "this.importScripts(document.location.hash.slice(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 19,
+                  "index": 193
+                },
+                "end": {
+                  "line": 4,
+                  "column": 41,
+                  "index": 215
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "this.importScripts(document.location.hash.slice(1))",
+            "loc": {
+              "start": {
+                "line": 4,
+                "column": 0,
+                "index": 174
+              },
+              "end": {
+                "line": 4,
+                "column": 51,
+                "index": 225
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

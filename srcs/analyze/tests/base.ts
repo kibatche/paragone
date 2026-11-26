@@ -9,7 +9,7 @@
 import path from "path";
 import fs from "fs";
 import { expect, it } from "vitest";
-import { analyzeFile, type AnalyzerType } from "../analyzer";
+import { analyzeSource, sourceOfName, type AnalyzerType } from "../analyzer";
 import { type AnalyzerMatch } from "../constants/types";
 
 /** Racine des tests. Sert de repère pour rendre `filePath` indépendant de la machine. */
@@ -31,7 +31,7 @@ export interface BaseTestCase {
 /**
  * @brief Rend un match comparable d'une machine à l'autre.
  *
- * `analyzeFile` renseigne `filePath` avec un chemin absolu. Le graver tel quel dans une baseline
+ * `analyzeSource` renseigne `filePath` avec un chemin absolu. Le graver tel quel dans une baseline
  * la lie à un poste de travail : c'est ce qui rendait inutilisables les fixtures héritées de
  * jxscout, dont les 25 portaient `/Users/francisconeves/projects/jxscout/...`.
  */
@@ -57,7 +57,10 @@ export async function createBaseTest(
       "files",
       testCase.jsFileName,
     );
-    const matches = await analyzeFile(filePath, [analyzerType]);
+    const matches = analyzeSource(
+      sourceOfName(filePath, fs.readFileSync(filePath, "utf-8")),
+      [analyzerType],
+    );
     const results = sortByValue(matches.map(normalizeMatch));
 
     const expectedPath = path.join(

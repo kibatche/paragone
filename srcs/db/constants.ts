@@ -11,18 +11,45 @@ export const VALID_SINK_TYPES = new Set<string>(IMPACT_CLASSES);
  * État d'un fichier dans `files` : `ok` analysé, `not_js` contenu balisé (HTML) écarté sans
  * analyse, `parse_error` rejeté par le parseur.
  */
-export const FILE_STATUSES = ["ok", "not_js", "parse_error"] as const;
+export const FILE_STATUSES = [
+  "ok",
+  "not_js",
+  "parse_error",
+  "read_error",
+] as const;
 export type FileStatus = (typeof FILE_STATUSES)[number];
 
-export const SCHEMA = [
-  //files
-  `CREATE TABLE IF NOT EXISTS files (
+/** D'où vient un JS : un dossier, une base jxscout ou un JSONL katana. */
+export const FILE_SOURCES = ["dir", "jxscout", "katana"] as const;
+export type FileSource = (typeof FILE_SOURCES)[number];
+
+/** Colonnes de `files` : un fichier a une `url`, un `file_path`, ou les deux. */
+export const FILES_TABLE_BODY = `(
     id INTEGER PRIMARY KEY,
-    path TEXT NOT NULL UNIQUE,
+    url TEXT UNIQUE,
+    hostname TEXT,
+    file_path TEXT UNIQUE,
+    referrer TEXT,
+    timestamp TEXT,
+    source TEXT NOT NULL,
     sha256 TEXT NOT NULL,
     status TEXT NOT NULL,
     error TEXT,
-    scanned_at INTEGER NOT NULL
+    scanned_at INTEGER NOT NULL,
+    CHECK (url IS NOT NULL OR file_path IS NOT NULL)
+  ) STRICT`;
+
+/** Nom d'un fichier pour l'affichage et la recherche : son chemin, sinon son URL. */
+export const FILE_LABEL = `coalesce(f.file_path, f.url)`;
+
+export const SCHEMA = [
+  //files
+  `CREATE TABLE IF NOT EXISTS files ${FILES_TABLE_BODY}`,
+
+  // file_contents : le JS entier, compressé ; hors de `files` pour que ses requêtes ne lisent aucun blob
+  `CREATE TABLE IF NOT EXISTS file_contents (
+    file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+    content BLOB NOT NULL
   ) STRICT`,
 
   // matches

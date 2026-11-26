@@ -15,8 +15,8 @@ import {
   type Reference,
 } from "../analyze/references/references";
 import { buildCase } from "./case/build";
-import type { JudgeLanguage, JudgeScore, RejectReason } from "./constants";
-import { wordingFor } from "./wording";
+import type { JudgeScore, RejectReason } from "./constants";
+import { WORDING } from "./wording";
 
 /** Ce qu'il faut savoir d'un lead pour en construire le dossier. */
 export interface DossierInput {
@@ -68,14 +68,11 @@ function presentEndKinds(
 }
 
 /**
- * @brief Dossier d'un lead dans la langue du juge. Un lead d'inventaire n'a aucune classe d'impact,
+ * @brief Dossier d'un lead. Un lead d'inventaire n'a aucune classe d'impact,
  *        donc aucun cadre de jugement : seules ses références et légendes sont rendues.
  */
-export function buildLeadDossier(
-  input: DossierInput,
-  language: JudgeLanguage,
-): LeadDossier {
-  const wording = wordingFor(language);
+export function buildLeadDossier(input: DossierInput): LeadDossier {
+  const wording = WORDING;
   const { lead } = input;
   const request = {
     id: String(input.id),

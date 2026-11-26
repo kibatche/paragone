@@ -1,0 +1,5 @@
+node_modules
+.git
+.paragone
+paragone_test_dir
+fake_js_dir

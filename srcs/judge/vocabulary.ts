@@ -1,7 +1,7 @@
 /**
  * @author [A likely boring stuff made by] Shevek
  * @desc vocabulary.ts : Les valeurs que prennent les champs des données (classes, scores, motifs, verdicts,
- *       statuts, masques) et les phrases qui les expliquent, dans chaque langue du juge.
+ *       statuts, masques) et les phrases qui les expliquent.
  */
 
 import { TAINT_VERDICTS } from "../analyze/constants/taint_constants";
@@ -21,15 +21,12 @@ import {
   type QueueMask,
 } from "../db/constants";
 import {
-  JUDGE_LANGUAGES,
   JUDGE_SCORES,
   REJECT_REASONS,
-  DEFAULT_JUDGE_LANGUAGE,
-  type JudgeLanguage,
   type JudgeScore,
   type RejectReason,
 } from "./constants";
-import { wordingFor } from "./wording";
+import { WORDING } from "./wording";
 
 /** Définition d'une classe d'impact et sens de chaque score et motif de rejet pour elle. */
 interface ClassRubric {
@@ -44,7 +41,7 @@ interface TaintLegends {
   endKind: Record<string, string>;
 }
 
-/** Toutes les valeurs énumérées des données, et leurs explications par langue. */
+/** Toutes les valeurs énumérées des données, et leurs explications. */
 export interface Vocabulary {
   impactClasses: ImpactClass[];
   inventoryClasses: InventoryClass[];
@@ -56,36 +53,25 @@ export interface Vocabulary {
   queueMasks: QueueMask[];
   taintVerdicts: string[];
   taintEndKinds: string[];
-  languages: JudgeLanguage[];
-  defaultLanguage: JudgeLanguage;
-  legends: Record<JudgeLanguage, TaintLegends>;
-  rubrics: Record<JudgeLanguage, Record<ImpactClass, ClassRubric>>;
+  legends: TaintLegends;
+  rubrics: Record<ImpactClass, ClassRubric>;
 }
 
-function legendsOf(language: JudgeLanguage): TaintLegends {
-  const { verdictLegend, endKindLegend } = wordingFor(language).case;
+function legends(): TaintLegends {
+  const { verdictLegend, endKindLegend } = WORDING.case;
   return { verdict: { ...verdictLegend }, endKind: { ...endKindLegend } };
 }
 
-function rubricsOf(language: JudgeLanguage): Record<ImpactClass, ClassRubric> {
-  const wording = wordingFor(language);
+function rubrics(): Record<ImpactClass, ClassRubric> {
   const entries = IMPACT_CLASSES.map((cls) => {
-    const { definition, scores, reasons } = wording[cls].rubric;
+    const { definition, scores, reasons } = WORDING[cls].rubric;
     return [cls, { definition, scores, reasons }] as const;
   });
   return Object.fromEntries(entries) as Record<ImpactClass, ClassRubric>;
 }
 
-function byLanguage<T>(
-  build: (language: JudgeLanguage) => T,
-): Record<JudgeLanguage, T> {
-  return Object.fromEntries(
-    JUDGE_LANGUAGES.map((language) => [language, build(language)]),
-  ) as Record<JudgeLanguage, T>;
-}
-
 export function getVocabulary(): Vocabulary {
-  const legends = legendsOf(DEFAULT_JUDGE_LANGUAGE);
+  const taintLegends = legends();
   return {
     impactClasses: [...IMPACT_CLASSES],
     inventoryClasses: [...INVENTORY_CLASSES],
@@ -96,10 +82,8 @@ export function getVocabulary(): Vocabulary {
     humanScores: [...HUMAN_SCORES],
     queueMasks: [...QUEUE_MASKS],
     taintVerdicts: [...TAINT_VERDICTS],
-    taintEndKinds: Object.keys(legends.endKind),
-    languages: [...JUDGE_LANGUAGES],
-    defaultLanguage: DEFAULT_JUDGE_LANGUAGE,
-    legends: byLanguage(legendsOf),
-    rubrics: byLanguage(rubricsOf),
+    taintEndKinds: Object.keys(taintLegends.endKind),
+    legends: taintLegends,
+    rubrics: rubrics(),
   };
 }

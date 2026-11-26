@@ -10,6 +10,8 @@ import { DYNAMIC_IMPORT_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_e
 import { SCRIPT_ELEMENT_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_exec/script_element";
 import { WORKER_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_exec/worker";
 import { LODASH_TEMPLATE_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_exec/lodash_template";
+import { IMPORT_SCRIPTS_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_exec/import_scripts";
+import { ANGULAR_EXPRESSION_ANALYZER_NAME } from "../../analyze/ast_analyzers/code_exec/angular_expression";
 import { JQUERY_ANALYZER_NAME } from "../../analyze/ast_analyzers/xss/jquery";
 import type { JudgeRequest } from "../constants";
 import type { CodeExecLines } from "../wording/types";
@@ -26,6 +28,8 @@ const CODE_EXEC_LINE_BY_ANALYZER: Record<
   [SCRIPT_ELEMENT_ANALYZER_NAME]: "scriptElement",
   [WORKER_ANALYZER_NAME]: "worker",
   [LODASH_TEMPLATE_ANALYZER_NAME]: "lodashTemplate",
+  [IMPORT_SCRIPTS_ANALYZER_NAME]: "importScripts",
+  [ANGULAR_EXPRESSION_ANALYZER_NAME]: "angularExpression",
   [JQUERY_ANALYZER_NAME]: "jquery",
 };
 

@@ -1,7 +1,7 @@
 /**
  * @author [A likely boring stuff made by] Shevek
  * @desc editor.ts : Ouvre un fichier du projet dans l'éditeur local (VSCodium par défaut), à la
- *       ligne et à la colonne d'un lead. Le chemin vient toujours de la base, jamais du client.
+ *       ligne et à la colonne d'un lead. Le fichier est écrit par paragone, jamais un chemin du client.
  */
 import { execFile } from "node:child_process";
 import { DEFAULT_EDITOR_COMMAND, EDITOR_COMMAND_ENV } from "./constants";

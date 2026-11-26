@@ -4,7 +4,7 @@
  *       lancement. Un seul travail à la fois ; son état et son avancement se lisent à tout moment.
  */
 
-import { checkAnalyze, config } from "../config/config";
+import { checkScanSources, config } from "../config/config";
 import { log } from "../cli/log/log";
 import { countRemainingJudge } from "../db/judge";
 import { judgeClasses } from "../judge/judge";
@@ -95,11 +95,11 @@ async function execute(
   }
 }
 
-/** @throws JobRefusal si un travail tourne, ou si `config.analyze` n'est pas un fichier ou un dossier existant. */
+/** @throws JobRefusal si un travail tourne, ou si une source de `config` est absente ou n'existe pas. */
 export function startScan(): Job {
   assertIdle();
   try {
-    checkAnalyze(config.analyze);
+    checkScanSources(config);
   } catch (error) {
     throw new JobRefusal(400, messageOf(error), { cause: error });
   }

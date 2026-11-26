@@ -37,7 +37,8 @@ export async function assertIsolated(): Promise<void> {
 
 /** @brief Analyse chaque .js du dossier, par chemin, et inscrit les résultats en base. */
 export async function seedCorpus(dir: string): Promise<void> {
-  const { analyzeFile } = await import("../../analyze/analyzer");
+  const { analyzeSource, sourceOfName } =
+    await import("../../analyze/analyzer");
   const { saveFileScan } = await import("../scan");
   const paths = [
     ...new Bun.Glob("**/*.js").scanSync({ cwd: dir, absolute: true }),
@@ -45,10 +46,16 @@ export async function seedCorpus(dir: string): Promise<void> {
   for (const path of paths) {
     const text = await Bun.file(path).text();
     saveFileScan({
-      path,
+      url: null,
+      filePath: path,
+      hostname: null,
+      referrer: null,
+      timestamp: null,
+      source: "dir",
       sha256: new Bun.CryptoHasher("sha256").update(text).digest("hex"),
+      content: text,
       status: "ok",
-      matches: await analyzeFile(path),
+      matches: analyzeSource(sourceOfName(path, text)),
     });
   }
 }

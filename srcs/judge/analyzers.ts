@@ -1,7 +1,7 @@
 /**
  * @author [A likely boring stuff made by] Shevek
  * @desc analyzers.ts : Catalogue des analyzers dont les leads se jugent : leurs classes d'impact, les
- *       sources lues pour les juger et la consigne de jugement, dans chaque langue.
+ *       sources lues pour les juger et la consigne de jugement.
  */
 
 import { IMPACT_CLASSES, type ImpactClass } from "../analyze/constants/lead";
@@ -9,20 +9,16 @@ import {
   ANALYZER_REFERENCES,
   type Reference,
 } from "../analyze/references/references";
-import {
-  IMPACT_ANALYZERS,
-  JUDGE_LANGUAGES,
-  type JudgeLanguage,
-} from "./constants";
-import { wordingFor } from "./wording";
+import { IMPACT_ANALYZERS } from "./constants";
+import { WORDING } from "./wording";
 
 /** Un analyzer jugé : où il compte, ce qui le documente, comment le juge le lit. */
 export interface AnalyzerInfo {
   name: string;
   classes: ImpactClass[];
   references: Reference[];
-  /** Consigne de jugement par langue, puis par classe ; absente quand l'analyzer n'en a pas. */
-  guidance: Record<JudgeLanguage, Partial<Record<ImpactClass, string>>>;
+  /** Consigne de jugement par classe ; absente quand l'analyzer n'en a pas. */
+  guidance: Partial<Record<ImpactClass, string>>;
 }
 
 function classesOf(name: string): ImpactClass[] {
@@ -33,14 +29,10 @@ function guidanceOf(
   name: string,
   classes: ImpactClass[],
 ): AnalyzerInfo["guidance"] {
-  const guidance = {} as AnalyzerInfo["guidance"];
-  for (const language of JUDGE_LANGUAGES) {
-    const wording = wordingFor(language);
-    guidance[language] = {};
-    for (const cls of classes) {
-      const text = wording[cls].analyzerGuidance[name];
-      if (text) guidance[language][cls] = text;
-    }
+  const guidance: AnalyzerInfo["guidance"] = {};
+  for (const cls of classes) {
+    const text = WORDING[cls].analyzerGuidance[name];
+    if (text) guidance[cls] = text;
   }
   return guidance;
 }

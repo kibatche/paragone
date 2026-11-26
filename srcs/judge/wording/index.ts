@@ -1,21 +1,22 @@
 /**
  * @author [A likely boring stuff made by] Shevek
- * @desc wording/index.ts : Point d'entrée des textes du juge : une langue donne un `Wording` complet.
+ * @desc wording/index.ts : Point d'entrée des textes du juge, rédigés en anglais.
  */
 
-import { JUDGE_LANGUAGES, type JudgeLanguage } from "../constants";
-import { EN } from "./en";
-import { FR } from "./fr";
+import { CASE } from "./case";
+import { CODE_EXEC } from "./code_exec";
+import { CSPT } from "./cspt";
+import { OPEN_REDIRECT } from "./open_redirect";
 import type { Wording } from "./types";
+import { WEB_MESSAGE } from "./web_message";
+import { XSS } from "./xss";
 
-const WORDINGS: Record<JudgeLanguage, Wording> = { fr: FR, en: EN };
-
-/** @brief Vrai si la chaîne désigne une langue dans laquelle le juge est rédigé. */
-export function isJudgeLanguage(value: unknown): value is JudgeLanguage {
-  return (JUDGE_LANGUAGES as readonly unknown[]).includes(value);
-}
-
-/** @brief Tous les textes du juge dans une langue. */
-export function wordingFor(language: JudgeLanguage): Wording {
-  return WORDINGS[language];
-}
+/** Tous les textes du juge. */
+export const WORDING: Wording = {
+  case: CASE,
+  CSPT,
+  XSS,
+  CODE_EXEC,
+  OPEN_REDIRECT,
+  WEB_MESSAGE,
+};

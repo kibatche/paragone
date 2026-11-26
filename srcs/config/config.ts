@@ -15,6 +15,7 @@ import {
   getProjectConfigSchema,
   type DiskConfig,
   type FullProjectConfigSchema,
+  type ScanSources,
 } from "./types";
 
 export type ProjectConfig = z.output<FullProjectConfigSchema>;
@@ -95,10 +96,7 @@ export async function loadConfig(args: Record<string, unknown>): Promise<void> {
 
   config = {
     ...parsed.data,
-    analyze:
-      parsed.data.analyze === undefined
-        ? undefined
-        : resolve(parsed.data.analyze),
+    ...resolveSources(parsed.data),
     classes: normalizeClasses(parsed.data.classes),
     public: resolve(parsed.data.public),
   };
@@ -113,31 +111,60 @@ export async function writeConfigFileOnDisk(): Promise<void> {
   );
 }
 
-/** @throws si `analyze` n'est ni un fichier, ni un dossier. */
-export function checkAnalyze(analyze: string | undefined): void {
-  if (analyze === undefined) throw new Error("<analyze> : non renseigné.");
-  const result = PartialProjectSchema.shape.analyze.safeParse(analyze);
+const SOURCE_KEYS = ["analyzeDir", "analyzeJxscout", "analyzeKatana"] as const;
+
+/** @brief Les sources en chemins absolus. */
+function resolveSources(sources: ScanSources): ScanSources {
+  return {
+    analyzeDir: sources.analyzeDir.map((p) => resolve(p)),
+    analyzeJxscout: sources.analyzeJxscout.map((p) => resolve(p)),
+    analyzeKatana: sources.analyzeKatana.map((p) => resolve(p)),
+  };
+}
+
+/** @brief Les sources en une ligne pour le journal. */
+export function describeSources(sources: ScanSources): string {
+  return SOURCE_KEYS.flatMap((key) =>
+    sources[key].map((p) => `${key} ${p}`),
+  ).join(", ");
+}
+
+/** @brief Vrai si au moins une source de JS est renseignée. */
+export function hasScanSources(sources: ScanSources): boolean {
+  return SOURCE_KEYS.some((key) => sources[key].length > 0);
+}
+
+/** @throws si aucune source n'est renseignée, ou si l'une n'est pas du bon type. */
+export function checkScanSources(sources: ScanSources): void {
+  if (!hasScanSources(sources)) {
+    throw new Error("<analyze> : aucune source à scanner.");
+  }
+  const result = PartialProjectSchema.pick({
+    analyzeDir: true,
+    analyzeJxscout: true,
+    analyzeKatana: true,
+  }).safeParse(sources);
   if (!result.success) throw new Error(describeIssues(result.error));
 }
 
 /**
- * @brief Remplace le dossier, les classes et le lot de `config`, avec les mêmes vérifications que les arguments.
+ * @brief Remplace les sources, les classes et le lot de `config`, avec les mêmes vérifications que les arguments.
  * @throws si une valeur est refusée ; `config` reste alors intact.
  */
-export function setConfig(values: {
-  analyze: string;
-  classes: string[];
-  batch: number;
-}): void {
+export function setConfig(
+  values: ScanSources & { classes: string[]; batch: number },
+): void {
   const result = PartialProjectSchema.pick({
-    analyze: true,
+    analyzeDir: true,
+    analyzeJxscout: true,
+    analyzeKatana: true,
     classes: true,
     batch: true,
   }).safeParse(values);
   if (!result.success) throw new Error(describeIssues(result.error));
 
   Object.assign(config, {
-    analyze: resolve(values.analyze),
+    ...resolveSources(result.data),
     classes: normalizeClasses(result.data.classes),
     batch: result.data.batch,
   });

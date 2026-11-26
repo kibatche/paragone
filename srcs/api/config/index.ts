@@ -12,7 +12,9 @@ import { ConfigModel } from "./model";
 
 function view() {
   return {
-    analyze: config.analyze,
+    analyzeDir: config.analyzeDir,
+    analyzeJxscout: config.analyzeJxscout,
+    analyzeKatana: config.analyzeKatana,
     classes: config.classes,
     batch: config.batch,
   };

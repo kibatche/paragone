@@ -157,7 +157,6 @@ describe("buildLeadDossier", () => {
       queue.getLead(xssSource) as unknown as Parameters<
         typeof buildLeadDossier
       >[0],
-      "fr",
     );
     expect(dossier.analyzerName).toBe("inner-html");
     expect(dossier.classes.map((c) => c.cls)).toEqual(["XSS"]);
@@ -169,7 +168,7 @@ describe("buildLeadDossier", () => {
       "IN_DEPTH",
       "REJECT",
     ]);
-    expect(xss!.caseText).toContain("[Porteur]");
+    expect(xss!.caseText).toContain("[Carrier]");
     expect(dossier.references.length).toBeGreaterThan(0);
     expect(dossier.verdictLegend).toBeTruthy();
   });
@@ -182,7 +181,6 @@ describe("buildLeadDossier", () => {
       queue.getLead(inventory.id) as unknown as Parameters<
         typeof buildLeadDossier
       >[0],
-      "fr",
     );
     expect(dossier.classes).toEqual([]);
   });

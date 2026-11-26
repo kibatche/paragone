@@ -15,7 +15,7 @@ import {
   UnprocessableEntityError,
 } from "@typesafe-ai/sdk";
 
-import { ENV_API_KEY, REPO_ENV_FILE } from "./constants";
+import { REPO_ENV_FILE } from "./constants";
 
 /** Ce que le juge utilise du client : un faux client de test n'a qu'à fournir `systemOne`. */
 export type JevClient = Pick<TypeSafeClient, "systemOne">;
@@ -37,10 +37,11 @@ export function readEnvFile(path: string, name: string): string | undefined {
  */
 export function createJevClient(): TypeSafeClient {
   const apiKey =
-    process.env[ENV_API_KEY] ?? readEnvFile(REPO_ENV_FILE, ENV_API_KEY);
+    process.env["TYPESAFE_API_KEY"] ??
+    readEnvFile(REPO_ENV_FILE, "TYPESAFE_API_KEY");
   if (!apiKey) {
     throw new Error(
-      `Error [jev]: ${ENV_API_KEY} absente de l'environnement et de ${REPO_ENV_FILE}.`,
+      `Error [jev]: ${"TYPESAFE_API_KEY"} absente de l'environnement et de ${REPO_ENV_FILE}.`,
     );
   }
   return new TypeSafeClient({ apiKey });

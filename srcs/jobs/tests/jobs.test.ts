@@ -53,7 +53,13 @@ describe("sans dossier configuré", () => {
 
 describe("scan", () => {
   it("tourne en arrière-plan puis rend son bilan et son avancement", async () => {
-    setConfig({ analyze: corpus, classes: ["xss"], batch: 1 });
+    setConfig({
+      analyzeDir: [corpus],
+      analyzeJxscout: [],
+      analyzeKatana: [],
+      classes: ["xss"],
+      batch: 1,
+    });
     const started = jobs.startScan();
     expect(started).toMatchObject({
       kind: "scan",

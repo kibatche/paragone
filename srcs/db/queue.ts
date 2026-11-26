@@ -9,6 +9,7 @@ import type { Lead } from "../analyze/constants/lead";
 import {
   CARRIER_PREVIEW_CHARS,
   EXPECTATION,
+  FILE_LABEL,
   GROUP_RANK,
   JUDGEMENTS_JSON,
   LEAD_JOINS,
@@ -96,7 +97,7 @@ function buildQueueWhere(filters: ListFilters): {
   }
   if (filters.q) {
     where.push(
-      "(l.reconstructed LIKE $q OR f.path LIKE $q OR m.value LIKE $q)",
+      `(l.reconstructed LIKE $q OR ${FILE_LABEL} LIKE $q OR m.value LIKE $q)`,
     );
     args.$q = `%${filters.q}%`;
   }
@@ -185,7 +186,7 @@ export function listLeads(filters: ListFilters = {}): ListRow[] {
            m.analyzer, json_extract(l.lead, '$.analyzerName') analyzer_name,
            json_extract(l.lead, '$.request.method') method,
            substr(json_extract(l.lead, '$.taint.sink.carrierText'), 1, ${CARRIER_PREVIEW_CHARS}) carrier,
-           f.path file, m.start_line line, ${PRIORITY} priority, ${EXPECTATION} expectation,
+           ${FILE_LABEL} file, m.start_line line, ${PRIORITY} priority, ${EXPECTATION} expectation,
            ${JUDGEMENTS_JSON} judgements, l.human_score, l.reviewed_at ${LEAD_JOINS}` +
           whereClause(where) +
           ` ORDER BY ${GROUP_RANK}, expectation DESC, ${QUEUE_VERDICT_ORDER}, l.id LIMIT $limit OFFSET $offset`,
@@ -217,7 +218,7 @@ export function getLeadLocation(id: number): LeadLocation | null {
   return withContext("getLeadLocation", `lead ${id}`, () => {
     const row = getDatabase()
       .query<LeadLocation, [number]>(
-        `SELECT f.path file, m.start_line line ${LEAD_JOINS} WHERE l.id = ?`,
+        `SELECT ${FILE_LABEL} file, m.start_line line ${LEAD_JOINS} WHERE l.id = ?`,
       )
       .get(id);
     return row ?? null;
@@ -236,8 +237,9 @@ export function getLead(id: number): LeadDetail | null {
     const row = getDatabase()
       .query<LeadDetailRow, [number]>(
         `SELECT l.id, l.duplicate_of, l.kind, l.classes, l.reconstructed, l.pattern, l.verdict,
-           l.lead, l.human_score, l.human_note, l.reviewed_at, m.analyzer, m.value match_text,
-           m.start_line line, m.start_column column, f.path file, ${JUDGEMENTS_JSON} judgements,
+           l.lead, l.human_score, l.human_note, l.reviewed_at, l.dedup_key, m.analyzer, m.value match_text,
+           m.start_line line, m.start_column column, m.end_line end_line, m.end_column end_column,
+           ${FILE_LABEL} file, f.sha256, ${JUDGEMENTS_JSON} judgements,
            (SELECT count(*) FROM leads d WHERE d.duplicate_of = l.id) duplicates
          ${LEAD_JOINS} WHERE l.id = ?`,
       )

@@ -1,0 +1,875 @@
+[
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "document.location = target",
+    "start": {
+      "line": 6,
+      "column": 0,
+      "index": 177
+    },
+    "end": {
+      "line": 6,
+      "column": 26,
+      "index": 203
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "assignment-expression-right"
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "document.location = target",
+            "loc": {
+              "start": {
+                "line": 6,
+                "column": 0,
+                "index": 177
+              },
+              "end": {
+                "line": 6,
+                "column": 26,
+                "index": 203
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "location = target",
+    "start": {
+      "line": 5,
+      "column": 0,
+      "index": 158
+    },
+    "end": {
+      "line": 5,
+      "column": 17,
+      "index": 175
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "assignment-expression-right"
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "location = target",
+            "loc": {
+              "start": {
+                "line": 5,
+                "column": 0,
+                "index": 158
+              },
+              "end": {
+                "line": 5,
+                "column": 17,
+                "index": 175
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "location.hash = target",
+    "start": {
+      "line": 13,
+      "column": 0,
+      "index": 391
+    },
+    "end": {
+      "line": 13,
+      "column": 22,
+      "index": 413
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "assignment-expression-right"
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "location.hash = target",
+            "loc": {
+              "start": {
+                "line": 13,
+                "column": 0,
+                "index": 391
+              },
+              "end": {
+                "line": 13,
+                "column": 22,
+                "index": 413
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "location.replace(target)",
+    "start": {
+      "line": 9,
+      "column": 0,
+      "index": 264
+    },
+    "end": {
+      "line": 9,
+      "column": 24,
+      "index": 288
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "location.replace(target)",
+            "loc": {
+              "start": {
+                "line": 9,
+                "column": 0,
+                "index": 264
+              },
+              "end": {
+                "line": 9,
+                "column": 24,
+                "index": 288
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "self[\"location\"] = target",
+    "start": {
+      "line": 7,
+      "column": 0,
+      "index": 205
+    },
+    "end": {
+      "line": 7,
+      "column": 25,
+      "index": 230
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "assignment-expression-right"
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "self[\"location\"] = target",
+            "loc": {
+              "start": {
+                "line": 7,
+                "column": 0,
+                "index": 205
+              },
+              "end": {
+                "line": 7,
+                "column": 25,
+                "index": 230
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "window.location = target",
+    "start": {
+      "line": 4,
+      "column": 0,
+      "index": 132
+    },
+    "end": {
+      "line": 4,
+      "column": 24,
+      "index": 156
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "assignment-expression-right"
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location = target",
+            "loc": {
+              "start": {
+                "line": 4,
+                "column": 0,
+                "index": 132
+              },
+              "end": {
+                "line": 4,
+                "column": 24,
+                "index": 156
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "window.location.assign(target)",
+    "start": {
+      "line": 8,
+      "column": 0,
+      "index": 232
+    },
+    "end": {
+      "line": 8,
+      "column": 30,
+      "index": 262
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "const target = document.location.hash.substr(1);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 97
+                },
+                "end": {
+                  "line": 2,
+                  "column": 37,
+                  "index": 119
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "bindNode",
+                  "nodeType": "BindingNode (const)",
+                  "label": "target"
+                },
+                {
+                  "role": "init",
+                  "nodeType": "VariableDeclarator"
+                },
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 8,
+          "kept": 1,
+          "traversed": 5,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location.assign(target)",
+            "loc": {
+              "start": {
+                "line": 8,
+                "column": 0,
+                "index": 232
+              },
+              "end": {
+                "line": 8,
+                "column": 30,
+                "index": 262
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/2.js",
+    "analyzerName": "location",
+    "value": "window.location.replace(document.location.search.slice(1))",
+    "start": {
+      "line": 10,
+      "column": 0,
+      "index": 290
+    },
+    "end": {
+      "line": 10,
+      "column": 58,
+      "index": 348
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "window.location.replace(document.location.search.slice(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.search",
+              "loc": {
+                "start": {
+                  "line": 10,
+                  "column": 24,
+                  "index": 314
+                },
+                "end": {
+                  "line": 10,
+                  "column": 48,
+                  "index": 338
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location.replace(document.location.search.slice(1))",
+            "loc": {
+              "start": {
+                "line": 10,
+                "column": 0,
+                "index": 290
+              },
+              "end": {
+                "line": 10,
+                "column": 58,
+                "index": 348
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

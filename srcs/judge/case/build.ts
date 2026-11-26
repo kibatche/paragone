@@ -5,7 +5,7 @@
  *       phrases viennent de `wording/` ; ce fichier n'en écrit aucune.
  */
 
-import { readFileSync } from "fs";
+import { getLeadContent } from "../../db/content";
 
 import type { ImpactClass } from "../../analyze/constants/lead";
 import type {
@@ -165,13 +165,9 @@ function renderContext(
   return [w.context(first, last), cap(body, FUNCTION_WINDOW_MAX_CHARS, w)];
 }
 
-/** @brief Lignes du fichier analysé, ou aucune s'il a disparu : le dossier le dira. */
-function readFileLines(filePath: string): string[] {
-  try {
-    return readFileSync(filePath, "utf-8").split("\n");
-  } catch {
-    return [];
-  }
+/** @brief Lignes du fichier analysé, ou aucune s'il n'a pas de contenu en base : le dossier le dira. */
+function readFileLines(leadId: string): string[] {
+  return getLeadContent(Number(leadId))?.split("\n") ?? [];
 }
 
 /**
@@ -186,7 +182,7 @@ export function buildCase(
   wording: Wording,
 ): string {
   const w = wording.case;
-  const codeLines = readFileLines(request.filePath);
+  const codeLines = readFileLines(request.id);
   const taint = request.lead.taint;
   const sections = [
     renderHeader(request, w),

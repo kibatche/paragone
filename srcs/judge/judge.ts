@@ -20,7 +20,7 @@ import { buildCase } from "./case/build";
 import type { JudgeRequest } from "./constants";
 import { isPermanentJevError, type JevClient } from "./jev/client";
 import { judgeCase, type JevVerdict } from "./jev/verdict";
-import { wordingFor } from "./wording";
+import { WORDING } from "./wording";
 import type { Wording } from "./wording/types";
 import type { Usage } from "../cli/usage/types";
 import { ZERO_USAGE } from "../cli/usage/constants";
@@ -202,19 +202,18 @@ export async function runJudge(
   const judgeable = countJudgeableLeads(sinkType);
   const remaining = listLeadsToJudge(sinkType);
   log(
-    `[judge:${sinkType}] ${judgeable} leads jugeables : ${judgeable - remaining.length} déjà jugés (ignorés), ${remaining.length} à juger (langue : fr}).`,
+    `[judge:${sinkType}] ${judgeable} leads jugeables : ${judgeable - remaining.length} déjà jugés (ignorés), ${remaining.length} à juger.`,
   );
   if (remaining.length === 0) return { ...ZERO_USAGE };
 
-  const wording = wordingFor("fr");
-  reportMissingGuidance(remaining, sinkType, wording);
+  reportMissingGuidance(remaining, sinkType, WORDING);
   const batches = chunk(remaining, config.batch);
   let usage: Usage = { ...ZERO_USAGE };
   for (let i = 0; i < batches.length; i++) {
     const ctx = {
       client,
       cls: sinkType,
-      wording,
+      wording: WORDING,
       batch: i + 1,
       of: batches.length,
     };

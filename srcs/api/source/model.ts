@@ -6,10 +6,15 @@
 import { t } from "elysia";
 
 export const SourceModel = {
-  query: t.Object({ id: t.Numeric({ description: "Identifiant du lead." }) }),
+  query: t.Object({
+    id: t.Optional(t.Numeric({ description: "Identifiant du lead." })),
+    file: t.Optional(t.Numeric({ description: "Identifiant du fichier." })),
+  }),
   source: t.Object({
     file: t.String(),
-    targetLine: t.Number(),
+    targetLine: t.Optional(
+      t.Number({ description: "Ligne du match, avec `id` seulement." }),
+    ),
     text: t.String({ description: "Contenu brut complet du fichier." }),
   }),
 } as const;

@@ -20,15 +20,10 @@ export const CatalogModel = {
     queueMasks: strings,
     taintVerdicts: strings,
     taintEndKinds: strings,
-    languages: strings,
-    defaultLanguage: t.String(),
-    legends: t.Record(t.String(), t.Object({ verdict: texts, endKind: texts })),
+    legends: t.Object({ verdict: texts, endKind: texts }),
     rubrics: t.Record(
       t.String(),
-      t.Record(
-        t.String(),
-        t.Object({ definition: t.String(), scores: texts, reasons: texts }),
-      ),
+      t.Object({ definition: t.String(), scores: texts, reasons: texts }),
     ),
   }),
   analyzers: t.Array(
@@ -36,7 +31,7 @@ export const CatalogModel = {
       name: t.String(),
       classes: strings,
       references: t.Array(t.Object({ label: t.String(), url: t.String() })),
-      guidance: t.Record(t.String(), texts),
+      guidance: texts,
     }),
   ),
 } as const;

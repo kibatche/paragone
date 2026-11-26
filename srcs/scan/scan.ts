@@ -1,51 +1,92 @@
 /**
  * @author [A likely boring stuff made by] kbtch_ + Shevek
- * @desc scan.ts : passe AST sur chaque fichier du corpus, dans l'ordre des chemins : matches et
- *       leads inscrits en base, un fichier par transaction. Incrémental : un fichier dont
+ * @desc scan.ts : passe AST sur chaque JS des sources (dossiers, bases jxscout, JSONL katana) : matches,
+ *       leads et contenu inscrits en base, un fichier par transaction. Incrémental : un fichier dont
  *       l'empreinte n'a pas changé est sauté.
  */
 import { SHA256 } from "bun";
-import {
-  cleanUnwantedPath,
-  isMarkupContent,
-} from "../paths/clean_unwanted_paths.ts";
-import { countRows, getFileSha256, saveFileScan } from "../db/scan.ts";
+import { isMarkupContent } from "../paths/clean_unwanted_paths.ts";
+import { countRows, getFileState, saveFileScan } from "../db/scan.ts";
 import { log, logEvent } from "../cli/log/log.ts";
-import { analyzeFile } from "../analyze/analyzer.ts";
+import { analyzeSource, sourceOfName } from "../analyze/analyzer.ts";
 import type { FileOutcome, ScanSummary } from "./types.ts";
-import { config } from "../config/config.ts";
+import { config, describeSources, hasScanSources } from "../config/config.ts";
+import { dirEntries } from "./sources/dir.ts";
+import { jxscoutEntries } from "./sources/jxscout.ts";
+import { katanaEntries } from "./sources/katana.ts";
+import type { SourceEntry } from "./sources/types.ts";
+
+/**
+ * @brief Le fichier est invalide en tant que JavaScript, donc non analysable.
+ *
+ * Le parseur tolère une redéclaration (`const a; const a;`), mais le calcul des portées de Babel la
+ * refuse par un `TypeError` : pour le scan c'est la même condition qu'une erreur de syntaxe, et un
+ * seul fichier ne doit pas interrompre le corpus.
+ */
+function isInvalidSource(error: unknown): error is Error {
+  return (
+    error instanceof SyntaxError ||
+    (error instanceof TypeError &&
+      error.message.startsWith("Duplicate declaration"))
+  );
+}
+
+/** Nom d'un fichier dans les messages : son URL, sinon son chemin. */
+function labelOf(entry: SourceEntry): string {
+  return entry.url ?? entry.filePath ?? "(fichier sans identité)";
+}
 
 /**
  * @brief Analyse un fichier et l'inscrit en base.
- * @param reset Réanalyse même si l'empreinte est inchangée.
  * @return L'état du fichier, et le nombre de leads ajoutés.
  */
-async function scanFile(
-  path: string,
+async function scanEntry(
+  entry: SourceEntry,
 ): Promise<{ outcome: FileOutcome; added: number }> {
-  const content = await Bun.file(path).text();
-  const sha256 = SHA256.hash(content, "hex").toString();
+  const { read, ...origin } = entry;
+  const label = labelOf(entry);
 
-  if (getFileSha256(path) === sha256) return { outcome: "unchanged", added: 0 };
+  let content: string;
+  try {
+    content = await read();
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    log(`[scan] ⚠️  ${label} : ${error}`);
+    saveFileScan({
+      ...origin,
+      sha256: "",
+      status: "read_error",
+      error,
+      content: null,
+      matches: [],
+    });
+    return { outcome: "read_error", added: 0 };
+  }
+
+  const sha256 = SHA256.hash(content, "hex").toString();
+  const known = getFileState(entry);
+  if (known?.sha256 === sha256 && known.hasContent)
+    return { outcome: "unchanged", added: 0 };
+
+  const file = { ...origin, sha256, content };
 
   if (isMarkupContent(content)) {
-    saveFileScan({ path, sha256, status: "not_js", matches: [] });
+    saveFileScan({ ...file, status: "not_js", matches: [] });
     return { outcome: "not_js", added: 0 };
   }
 
   try {
-    const matches = await analyzeFile(path);
-    const added = saveFileScan({ path, sha256, status: "ok", matches });
+    const matches = analyzeSource(sourceOfName(label, content));
+    const added = saveFileScan({ ...file, status: "ok", matches });
 
     return { outcome: "ok", added };
   } catch (e) {
-    if (!(e instanceof SyntaxError)) throw e;
+    if (!isInvalidSource(e)) throw e;
 
-    log(`[scan] ⚠️  ${path} : ${e.message}`);
+    log(`[scan] ⚠️  ${label} : ${e.message}`);
 
     saveFileScan({
-      path,
-      sha256,
+      ...file,
       status: "parse_error",
       error: e.message,
       matches: [],
@@ -55,48 +96,64 @@ async function scanFile(
   }
 }
 
+/** @brief Les JS de toutes les sources de `config`, dossiers d'abord. */
+async function collectEntries(): Promise<SourceEntry[]> {
+  const entries: SourceEntry[] = [];
+  for (const dir of config.analyzeDir) entries.push(...(await dirEntries(dir)));
+  for (const db of config.analyzeJxscout) entries.push(...jxscoutEntries(db));
+  for (const jsonl of config.analyzeKatana)
+    entries.push(...(await katanaEntries(jsonl)));
+  return entries;
+}
+
 /**
- * @brief Scanne tout le corpus de `config.analyze`.
+ * @brief Scanne tous les JS des sources de `config`.
  * @param onProgress Appelé après chaque fichier.
  */
 export async function ensureScan(
   onProgress?: (done: number, total: number, file: string) => void,
 ): Promise<ScanSummary> {
-  const analyze = config.analyze;
-  if (analyze === undefined) throw new Error("<analyze> : non renseigné.");
-  log(`[scan] ${analyze}${config.reset ? " (forcé)" : ""} …`);
+  if (!hasScanSources(config)) throw new Error("<analyze> : non renseigné.");
+  log(`[scan] ${describeSources(config)}${config.reset ? " (forcé)" : ""} …`);
 
-  const paths = [...(await cleanUnwantedPath(analyze))].sort();
+  const entries = await collectEntries();
 
   const summary: ScanSummary = {
-    files: paths.length,
+    files: entries.length,
     scanned: 0,
     unchanged: 0,
     notJs: 0,
     parseErrors: 0,
+    readErrors: 0,
     addedLeads: 0,
   };
 
   let done = 0;
 
-  for (const path of paths) {
-    const { outcome, added } = await scanFile(path);
+  for (const entry of entries) {
+    const { outcome, added } = await scanEntry(entry);
     summary.addedLeads += added;
     if (outcome === "unchanged") summary.unchanged++;
     else if (outcome === "not_js") summary.notJs++;
     else if (outcome === "parse_error") summary.parseErrors++;
+    else if (outcome === "read_error") summary.readErrors++;
     else summary.scanned++;
     done++;
-    onProgress?.(done, paths.length, path);
+    onProgress?.(done, entries.length, labelOf(entry));
   }
 
   log(
     `[scan] terminé : ${summary.files} fichiers : ${summary.scanned} analysés, ` +
-      `${summary.unchanged} inchangés, ${summary.notJs} non-JS, ${summary.parseErrors} en erreur de parsing ; ` +
-      `${summary.addedLeads} leads ajoutés (${countRows("leads")} en base).`,
+      `${summary.unchanged} inchangés, ${summary.notJs} non-JS, ${summary.parseErrors} en erreur de parsing, ` +
+      `${summary.readErrors} illisibles ; ${summary.addedLeads} leads ajoutés (${countRows("leads")} en base).`,
   );
 
-  logEvent("scan", { analyze, ...summary });
+  logEvent("scan", {
+    analyzeDir: config.analyzeDir,
+    analyzeJxscout: config.analyzeJxscout,
+    analyzeKatana: config.analyzeKatana,
+    ...summary,
+  });
 
   return summary;
 }

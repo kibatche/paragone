@@ -12,6 +12,10 @@ export const PARAGONE_DB_NAME = "findings.db";
 export const PARAGONE_DB_SHM_NAME = "findings.db-shm";
 export const PARAGONE_DB_WAL_PATH_NAME = "findings.db-wal";
 export const PARAGONE_LOG_TXT_NAME = "log.txt";
+/** Les sélections de `--export-select` : tout, les prometteurs, les jugés. */
+export const EXPORT_SELECTS = ["all", "promising", "judged"] as const;
+export type ExportSelect = (typeof EXPORT_SELECTS)[number];
+
 export const PARAGONE_LOG_JSONL_NAME = "events.jsonl";
 
 export const DEFAULT_BATCH = 1;

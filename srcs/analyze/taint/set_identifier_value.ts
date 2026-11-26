@@ -42,7 +42,7 @@ export function getTaintTable(): readonly TaintNode[] {
 /**
  * @brief Purge la table et les ids.
  *
- * @warning À appeler **par fichier**, depuis `analyzeFile` : jamais depuis `taintIdentifier`.
+ * @warning À appeler **par fichier**, depuis `analyzeSource` : jamais depuis `taintIdentifier`.
  */
 export function resetTaintTable() {
   nodeTable.length = 0;
@@ -1393,7 +1393,9 @@ function getReferencePaths(
           : undefined;
       const refs: NodePath<t.Node>[] | undefined = [];
       functionBinding.referencePaths.forEach((ref) => {
-        const pp = ref.parentPath.parentPath;
+        const pp = ref.parentPath?.parentPath;
+        // Une référence posée directement sous le programme (`export class C`) n'a pas d'appel à suivre.
+        if (!pp?.parentPath) return;
         // const Api = class Inner { send(p) { SINK(p) } };
         // a = new Api(); | let a  = new Api()
         // a.send(location.hash)

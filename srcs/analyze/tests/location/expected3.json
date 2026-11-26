@@ -1,0 +1,90 @@
+[
+  {
+    "filePath": "location/files/3.js",
+    "analyzerName": "location",
+    "value": "window.location.replace(target)",
+    "start": {
+      "line": 8,
+      "column": 4,
+      "index": 191
+    },
+    "end": {
+      "line": 8,
+      "column": 35,
+      "index": 222
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT",
+          "XSS"
+        ],
+        "hash": "fa2477defea437a4e85afc65914f9387312ffeae14545624489e6919c2a7a76c",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "NAMED_BOUNDARY",
+          "sources": [],
+          "findings": [
+            {
+              "kind": "EXTERNAL_ENTRY",
+              "knownSource": "",
+              "sourceString": "  go(target) {\n    window.location.replace(target);\n  }",
+              "sanitizeMethod": "",
+              "nodeType": "BindingNode (ClassMethod)",
+              "text": "Function Name: 'Redirector'",
+              "loc": {
+                "start": {
+                  "line": 7,
+                  "column": 2,
+                  "index": 174
+                },
+                "end": {
+                  "line": 9,
+                  "column": 3,
+                  "index": 227
+                }
+              },
+              "endReason": "Le paramètre 'target' (index 0) de la fonction 'Redirector' reçoit sa valeur d'un appelant hors de ce fichier : les seules références à la fonction sont ses exports ('Redirector'). Frontière déclarée, pas une coupe.",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {},
+          "nodeCount": 1,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location.replace(target)",
+            "loc": {
+              "start": {
+                "line": 8,
+                "column": 4,
+                "index": 191
+              },
+              "end": {
+                "line": 8,
+                "column": 35,
+                "index": 222
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

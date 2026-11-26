@@ -1,5 +1,3 @@
-import fs from "fs";
-
 import * as parser from "@babel/parser";
 import traverse from "@babel/traverse";
 import { type File } from "@babel/types";
@@ -47,13 +45,37 @@ import { dynamicImportAnalyzerBuilder } from "./ast_analyzers/code_exec/dynamic_
 import { scriptElementAnalyzerBuilder } from "./ast_analyzers/code_exec/script_element";
 import { workerAnalyzerBuilder } from "./ast_analyzers/code_exec/worker";
 import { lodashTemplateAnalyzerBuilder } from "./ast_analyzers/code_exec/lodash_template";
+import { importScriptsAnalyzerBuilder } from "./ast_analyzers/code_exec/import_scripts";
+import { angularExpressionAnalyzerBuilder } from "./ast_analyzers/code_exec/angular_expression";
 import { pathAttributeAssignmentAnalyzerBuilder } from "./ast_analyzers/cspt/path_attribute_assignment";
 import { spaNavigationAnalyzerBuilder } from "./ast_analyzers/open_redirect/spa_navigation";
 
-export async function parseFile(filePath: string): Promise<AnalyzerParams> {
-  const file = Bun.file(filePath);
-  const fileContent = await file.text();
-  const fileExtension = filePath.split(".").pop();
+/**
+ * Un JS à analyser : son texte, son nom (chemin ou URL, repris dans chaque match) et son extension,
+ * qui choisit les plugins du parseur (`js` pour tout contenu qui n'est pas un fichier `.ts`).
+ */
+export interface SourceInput {
+  text: string;
+  filePath: string;
+  extension: string;
+}
+
+/** @brief Source nommée `name` (chemin ou URL) ; l'extension du chemin d'une URL en est retirée. */
+export function sourceOfName(name: string, text: string): SourceInput {
+  const last = name.split(/[?#]/)[0]!.split("/").pop() ?? "";
+  const dot = last.lastIndexOf(".");
+  return {
+    text,
+    filePath: name,
+    extension: dot < 0 ? "" : last.slice(dot + 1),
+  };
+}
+
+export function parseSource({
+  text: fileContent,
+  filePath,
+  extension: fileExtension,
+}: SourceInput): AnalyzerParams {
   let ast: parser.ParseResult<File>;
 
   switch (fileExtension) {
@@ -154,19 +176,17 @@ export type AnalyzerType =
   | "script-element"
   | "worker"
   | "lodash-template"
+  | "import-scripts"
+  | "angular-expression"
   | "path-attribute-assignment"
   | "spa-navigation";
 
-export async function analyzeFile(
-  filePath: string,
+export function analyzeSource(
+  source: SourceInput,
   analyzersToRun?: AnalyzerType[],
-): Promise<AnalyzerMatch[]> {
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`Error: File not found: ${filePath}`);
-  }
-
+): AnalyzerMatch[] {
   const results: AnalyzerMatch[] = [];
-  const args = await parseFile(filePath);
+  const args = parseSource(source);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const createAnalyzer = <T extends { [key: string]: any }>(
@@ -338,6 +358,16 @@ export async function analyzeFile(
     lodashTemplateAnalyzerBuilder,
   );
 
+  const importScriptsAnalyzer = createAnalyzer(
+    "import-scripts",
+    importScriptsAnalyzerBuilder,
+  );
+
+  const angularExpressionAnalyzer = createAnalyzer(
+    "angular-expression",
+    angularExpressionAnalyzerBuilder,
+  );
+
   const pathAttributeAssignmentAnalyzer = createAnalyzer(
     "path-attribute-assignment",
     pathAttributeAssignmentAnalyzerBuilder,
@@ -390,6 +420,8 @@ export async function analyzeFile(
     scriptElementAnalyzer,
     workerAnalyzer,
     lodashTemplateAnalyzer,
+    importScriptsAnalyzer,
+    angularExpressionAnalyzer,
     pathAttributeAssignmentAnalyzer,
     spaNavigationAnalyzer,
   ].filter((visitor) => visitor != null);

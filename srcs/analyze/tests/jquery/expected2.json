@@ -1,0 +1,385 @@
+[
+  {
+    "filePath": "jquery/files/2.js",
+    "analyzerName": "jquery",
+    "value": "$(\"<b>\" + location.hash + \"</b>\")",
+    "start": {
+      "line": 4,
+      "column": 0,
+      "index": 111
+    },
+    "end": {
+      "line": 4,
+      "column": 33,
+      "index": 144
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "jquery",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "<b>EXPR</b>",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$(\"<b>\" + location.hash + \"</b>\");",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.hash",
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 10,
+                  "index": 121
+                },
+                "end": {
+                  "line": 4,
+                  "column": 23,
+                  "index": 134
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "left",
+                  "nodeType": "BinaryExpression"
+                },
+                {
+                  "role": "right",
+                  "nodeType": "BinaryExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "LITERAL": 2,
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 2,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$(\"<b>\" + location.hash + \"</b>\")",
+            "loc": {
+              "start": {
+                "line": 4,
+                "column": 0,
+                "index": 111
+              },
+              "end": {
+                "line": 4,
+                "column": 33,
+                "index": 144
+              }
+            },
+            "pattern": "<b>EXPR#0</b>",
+            "holes": [
+              {
+                "name": "EXPR#0"
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "jquery/files/2.js",
+    "analyzerName": "jquery",
+    "value": "$(location.hash.substring(1))",
+    "start": {
+      "line": 3,
+      "column": 0,
+      "index": 80
+    },
+    "end": {
+      "line": 3,
+      "column": 29,
+      "index": 109
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "jquery",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$(location.hash.substring(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.hash",
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 2,
+                  "index": 82
+                },
+                "end": {
+                  "line": 3,
+                  "column": 15,
+                  "index": 95
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 5,
+          "kept": 1,
+          "traversed": 2,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$(location.hash.substring(1))",
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 0,
+                "index": 80
+              },
+              "end": {
+                "line": 3,
+                "column": 29,
+                "index": 109
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "jquery/files/2.js",
+    "analyzerName": "jquery",
+    "value": "$(location.hash)",
+    "start": {
+      "line": 2,
+      "column": 0,
+      "index": 62
+    },
+    "end": {
+      "line": 2,
+      "column": 16,
+      "index": 78
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "jquery",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$(location.hash);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 2,
+                  "index": 64
+                },
+                "end": {
+                  "line": 2,
+                  "column": 15,
+                  "index": 77
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$(location.hash)",
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 0,
+                "index": 62
+              },
+              "end": {
+                "line": 2,
+                "column": 16,
+                "index": 78
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "jquery/files/2.js",
+    "analyzerName": "jquery",
+    "value": "jQuery(location.hash)",
+    "start": {
+      "line": 5,
+      "column": 0,
+      "index": 146
+    },
+    "end": {
+      "line": 5,
+      "column": 21,
+      "index": 167
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "XSS"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "jquery",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "jQuery(location.hash);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.hash",
+              "loc": {
+                "start": {
+                  "line": 5,
+                  "column": 7,
+                  "index": 153
+                },
+                "end": {
+                  "line": 5,
+                  "column": 20,
+                  "index": 166
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "jQuery(location.hash)",
+            "loc": {
+              "start": {
+                "line": 5,
+                "column": 0,
+                "index": 146
+              },
+              "end": {
+                "line": 5,
+                "column": 21,
+                "index": 167
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

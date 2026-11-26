@@ -1,0 +1,821 @@
+[
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$compile(location.search)",
+    "start": {
+      "line": 7,
+      "column": 0,
+      "index": 222
+    },
+    "end": {
+      "line": 7,
+      "column": 25,
+      "index": 247
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$compile(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 7,
+                  "column": 9,
+                  "index": 231
+                },
+                "end": {
+                  "line": 7,
+                  "column": 24,
+                  "index": 246
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$compile(location.search)",
+            "loc": {
+              "start": {
+                "line": 7,
+                "column": 0,
+                "index": 222
+              },
+              "end": {
+                "line": 7,
+                "column": 25,
+                "index": 247
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$filter(\"orderBy\")([], location.search)",
+    "start": {
+      "line": 10,
+      "column": 0,
+      "index": 305
+    },
+    "end": {
+      "line": 10,
+      "column": 39,
+      "index": 344
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 1
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$filter(\"orderBy\")([], location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 10,
+                  "column": 23,
+                  "index": 328
+                },
+                "end": {
+                  "line": 10,
+                  "column": 38,
+                  "index": 343
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$filter(\"orderBy\")([], location.search)",
+            "loc": {
+              "start": {
+                "line": 10,
+                "column": 0,
+                "index": 305
+              },
+              "end": {
+                "line": 10,
+                "column": 39,
+                "index": 344
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$interpolate(location.search)",
+    "start": {
+      "line": 9,
+      "column": 0,
+      "index": 274
+    },
+    "end": {
+      "line": 9,
+      "column": 29,
+      "index": 303
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$interpolate(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 9,
+                  "column": 13,
+                  "index": 287
+                },
+                "end": {
+                  "line": 9,
+                  "column": 28,
+                  "index": 302
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$interpolate(location.search)",
+            "loc": {
+              "start": {
+                "line": 9,
+                "column": 0,
+                "index": 274
+              },
+              "end": {
+                "line": 9,
+                "column": 29,
+                "index": 303
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$parse(location.search)",
+    "start": {
+      "line": 8,
+      "column": 0,
+      "index": 249
+    },
+    "end": {
+      "line": 8,
+      "column": 23,
+      "index": 272
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$parse(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 8,
+                  "column": 7,
+                  "index": 256
+                },
+                "end": {
+                  "line": 8,
+                  "column": 22,
+                  "index": 271
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$parse(location.search)",
+            "loc": {
+              "start": {
+                "line": 8,
+                "column": 0,
+                "index": 249
+              },
+              "end": {
+                "line": 8,
+                "column": 23,
+                "index": 272
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$scope.$eval(location.search)",
+    "start": {
+      "line": 2,
+      "column": 0,
+      "index": 50
+    },
+    "end": {
+      "line": 2,
+      "column": 29,
+      "index": 79
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$scope.$eval(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 13,
+                  "index": 63
+                },
+                "end": {
+                  "line": 2,
+                  "column": 28,
+                  "index": 78
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$scope.$eval(location.search)",
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 0,
+                "index": 50
+              },
+              "end": {
+                "line": 2,
+                "column": 29,
+                "index": 79
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$scope.$evalAsync(location.search)",
+    "start": {
+      "line": 3,
+      "column": 0,
+      "index": 81
+    },
+    "end": {
+      "line": 3,
+      "column": 34,
+      "index": 115
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$scope.$evalAsync(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 18,
+                  "index": 99
+                },
+                "end": {
+                  "line": 3,
+                  "column": 33,
+                  "index": 114
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$scope.$evalAsync(location.search)",
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 0,
+                "index": 81
+              },
+              "end": {
+                "line": 3,
+                "column": 34,
+                "index": 115
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$scope.$watch(location.search)",
+    "start": {
+      "line": 5,
+      "column": 0,
+      "index": 148
+    },
+    "end": {
+      "line": 5,
+      "column": 30,
+      "index": 178
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$scope.$watch(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 5,
+                  "column": 14,
+                  "index": 162
+                },
+                "end": {
+                  "line": 5,
+                  "column": 29,
+                  "index": 177
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$scope.$watch(location.search)",
+            "loc": {
+              "start": {
+                "line": 5,
+                "column": 0,
+                "index": 148
+              },
+              "end": {
+                "line": 5,
+                "column": 30,
+                "index": 178
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "$scope.$watchCollection(location.search)",
+    "start": {
+      "line": 6,
+      "column": 0,
+      "index": 180
+    },
+    "end": {
+      "line": 6,
+      "column": 40,
+      "index": 220
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$scope.$watchCollection(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 6,
+                  "column": 24,
+                  "index": 204
+                },
+                "end": {
+                  "line": 6,
+                  "column": 39,
+                  "index": 219
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$scope.$watchCollection(location.search)",
+            "loc": {
+              "start": {
+                "line": 6,
+                "column": 0,
+                "index": 180
+              },
+              "end": {
+                "line": 6,
+                "column": 40,
+                "index": 220
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "angular-expression/files/1.js",
+    "analyzerName": "angular-expression",
+    "value": "scope.$apply(location.search)",
+    "start": {
+      "line": 4,
+      "column": 0,
+      "index": 117
+    },
+    "end": {
+      "line": 4,
+      "column": 29,
+      "index": 146
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CODE_EXEC"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "angular-expression",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "scope.$apply(location.search);",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "location.search",
+              "loc": {
+                "start": {
+                  "line": 4,
+                  "column": 13,
+                  "index": 130
+                },
+                "end": {
+                  "line": 4,
+                  "column": 28,
+                  "index": 145
+                }
+              },
+              "endReason": "",
+              "path": [],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1
+          },
+          "nodeCount": 2,
+          "kept": 1,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "scope.$apply(location.search)",
+            "loc": {
+              "start": {
+                "line": 4,
+                "column": 0,
+                "index": 117
+              },
+              "end": {
+                "line": 4,
+                "column": 29,
+                "index": 146
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

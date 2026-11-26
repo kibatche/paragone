@@ -9,6 +9,7 @@ import type { AnalyzerMatch } from "../analyze/constants/types";
 import type { Usage } from "../cli/usage/types";
 import type {
   CampaignOrigin,
+  FileSource,
   FileStatus,
   LiveVerdict,
   QueueMask,
@@ -109,10 +110,14 @@ export interface LeadDetail {
   human_note: string | null;
   reviewed_at: number | null;
   analyzer: string;
+  dedup_key: string;
   match_text: string;
   line: number;
   column: number;
+  end_line: number;
+  end_column: number;
   file: string;
+  sha256: string;
   judgements: Judgement[];
   duplicates: number;
 }
@@ -123,13 +128,30 @@ export interface LeadLocation {
   line: number;
 }
 
+/** Ce qui désigne un fichier : son `url` quand il en a une, sinon son `filePath`. */
+export interface FileIdentity {
+  url: string | null;
+  filePath: string | null;
+}
+
 /** Résultat du scan d'un fichier, tel que `saveFileScan` l'écrit. */
-export interface FileScan {
-  path: string;
+export interface FileScan extends FileIdentity {
+  hostname: string | null;
+  referrer: string | null;
+  timestamp: string | null;
+  source: FileSource;
   sha256: string;
   status: FileStatus;
   error?: string;
+  /** null quand le fichier est illisible. */
+  content: string | null;
   matches: AnalyzerMatch[];
+}
+
+/** Ce que la base sait d'un fichier déjà scanné. */
+export interface FileState {
+  sha256: string;
+  hasContent: boolean;
 }
 
 /** Un lead à juger, avec ce que `buildCase` demande pour le situer. */
@@ -223,6 +245,11 @@ export interface UsageReport {
 /** Filtres de la liste des fichiers scannés. */
 export interface FileFilters {
   status?: FileStatus;
+  source?: FileSource;
+  /** Hostname exact. */
+  hostname?: string;
+  /** Sous-chaîne de l'URL. */
+  url?: string;
   q?: string;
   limit?: number;
   offset?: number;
@@ -232,6 +259,11 @@ export interface FileFilters {
 export interface FileRow {
   id: number;
   path: string;
+  url: string | null;
+  hostname: string | null;
+  referrer: string | null;
+  timestamp: string | null;
+  source: FileSource;
   sha256: string;
   status: FileStatus;
   error: string | null;

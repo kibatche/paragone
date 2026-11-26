@@ -3,6 +3,7 @@
  * @desc jquery.ts : Méthodes jQuery qui interprètent du HTML ou du code, seulement quand la chaîne d'appels
  *       remonte à `$(…)` / `jQuery(…)` ou à `$.x` / `jQuery.x` : `.append`, `.after`, `.before`,
  *       `.replaceWith` existent aussi sur le DOM natif, où une chaîne est insérée comme texte.
+ *       Le constructeur `$(x)` lui-même interprète une chaîne qui s'ouvre sur `<` comme du HTML.
  */
 import { type AnalyzerMatch, type AnalyzerParams } from "../../constants/types";
 import { NodePath, type Visitor } from "@babel/traverse";
@@ -60,6 +61,8 @@ const JQUERY_URL_ATTRIBUTES = ["href", "src"];
 interface JQuerySink {
   cls: LeadClass;
   argumentIndexes: number[];
+  /** Un argument entièrement littéral n'est pas un lead : `$("#id")` est partout et ne peut rien injecter. */
+  skipLiteral?: boolean;
 }
 
 function getPropertyName(
@@ -94,6 +97,17 @@ export function isJQueryInstance(node: t.Node): boolean {
   return false;
 }
 
+/** `$(function(){})`, `$(this)`, `$(document)`, `$(window)` : jamais une chaîne HTML. */
+function isNonStringConstructorArgument(node: t.Node): boolean {
+  return (
+    t.isFunctionExpression(node) ||
+    t.isArrowFunctionExpression(node) ||
+    t.isThisExpression(node) ||
+    t.isIdentifier(node, { name: "document" }) ||
+    t.isIdentifier(node, { name: "window" })
+  );
+}
+
 function allArgumentIndexes(
   node: t.CallExpression | t.OptionalCallExpression,
 ): number[] {
@@ -104,6 +118,13 @@ function allArgumentIndexes(
 export function getJQuerySink(
   node: t.CallExpression | t.OptionalCallExpression,
 ): JQuerySink | undefined {
+  //$(x) | jQuery(x)
+  if (isJQueryIdentifier(node.callee)) {
+    const first = node.arguments[0];
+    return first && !isNonStringConstructorArgument(first)
+      ? { cls: "XSS", argumentIndexes: [0], skipLiteral: true }
+      : undefined;
+  }
   if (
     !t.isMemberExpression(node.callee) &&
     !t.isOptionalMemberExpression(node.callee)
@@ -165,6 +186,7 @@ const jqueryAnalyzerBuilder = (
         buildSinkContext(argument, path),
       );
       if (!taint) return;
+      if (sink.skipLiteral && taint.verdict === "LITERAL_ONLY") return;
       const normalizedNode = normalizeNode(
         rootId,
         getTaintTable(),
@@ -184,6 +206,7 @@ const jqueryAnalyzerBuilder = (
         taint: taint,
       });
     });
+    if (leads.length === 0) return;
     const match: AnalyzerMatch = {
       filePath: args.filePath,
       analyzerName: JQUERY_ANALYZER_NAME,

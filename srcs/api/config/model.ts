@@ -6,8 +6,14 @@
 import { t } from "elysia";
 
 const settings = {
-  analyze: t.String({
-    description: "Dossier ou fichier à scanner, en chemin absolu.",
+  analyzeDir: t.Array(t.String(), {
+    description: "Dossiers ou fichiers JS à scanner, en chemins absolus.",
+  }),
+  analyzeJxscout: t.Array(t.String(), {
+    description: "Bases jxscout (db.sql) à scanner, en chemins absolus.",
+  }),
+  analyzeKatana: t.Array(t.String(), {
+    description: "Sorties JSONL de katana à scanner, en chemins absolus.",
   }),
   classes: t.Array(t.String(), {
     minItems: 1,
@@ -21,6 +27,6 @@ const settings = {
 };
 
 export const ConfigModel = {
-  view: t.Object({ ...settings, analyze: t.Optional(settings.analyze) }),
+  view: t.Object(settings),
   body: t.Object(settings),
 } as const;

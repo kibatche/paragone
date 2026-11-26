@@ -21,6 +21,8 @@ import { INSERT_ADJACENT_HTML_ANALYZER_NAME } from "../ast_analyzers/xss/insert_
 import { JQUERY_ANALYZER_NAME } from "../ast_analyzers/xss/jquery";
 import { LOCATION_ANALYZER_NAME } from "../ast_analyzers/open_redirect/location";
 import { LODASH_TEMPLATE_ANALYZER_NAME } from "../ast_analyzers/code_exec/lodash_template";
+import { IMPORT_SCRIPTS_ANALYZER_NAME } from "../ast_analyzers/code_exec/import_scripts";
+import { ANGULAR_EXPRESSION_ANALYZER_NAME } from "../ast_analyzers/code_exec/angular_expression";
 import { ONHASHCHANGE_ANALYZER_NAME } from "../ast_analyzers/web_message/onhashchange";
 import { ONMESSAGE_ANALYZER_NAME } from "../ast_analyzers/web_message/onmessage";
 import { OUTER_HTML_ANALYZER_NAME } from "../ast_analyzers/xss/outer_html";
@@ -179,6 +181,18 @@ export const ANALYZER_REFERENCES: Record<string, readonly Reference[]> = {
     {
       label: "lodash : _.template",
       url: "https://lodash.com/docs/4.17.15#template",
+    },
+  ],
+  [IMPORT_SCRIPTS_ANALYZER_NAME]: [
+    {
+      label: "MDN : WorkerGlobalScope.importScripts()",
+      url: `${MDN_API}/WorkerGlobalScope/importScripts`,
+    },
+  ],
+  [ANGULAR_EXPRESSION_ANALYZER_NAME]: [
+    {
+      label: "AngularJS : expressions",
+      url: "https://docs.angularjs.org/guide/expression",
     },
   ],
   [LOCATION_ANALYZER_NAME]: [MDN_JAVASCRIPT_SCHEME],

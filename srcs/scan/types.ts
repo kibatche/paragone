@@ -14,5 +14,6 @@ export interface ScanSummary {
   unchanged: number;
   notJs: number;
   parseErrors: number;
+  readErrors: number;
   addedLeads: number;
 }

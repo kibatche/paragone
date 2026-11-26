@@ -4,20 +4,30 @@
  */
 
 import { t } from "elysia";
-import { FILE_STATUSES } from "../../db/constants";
+import { FILE_SOURCES, FILE_STATUSES } from "../../db/constants";
 import { CommonModel, oneOf } from "../common/model";
 
 export const CorpusModel = {
   filesQuery: t.Object({
     status: t.Optional(oneOf(FILE_STATUSES)),
-    q: t.Optional(t.String({ description: "Sous-chaîne du chemin." })),
+    source: t.Optional(oneOf(FILE_SOURCES)),
+    hostname: t.Optional(t.String({ description: "Hostname exact." })),
+    url: t.Optional(t.String({ description: "Sous-chaîne de l'URL." })),
+    q: t.Optional(
+      t.String({ description: "Sous-chaîne du chemin, sinon de l'URL." }),
+    ),
     limit: t.Optional(CommonModel.limit),
     offset: t.Optional(CommonModel.offset),
   }),
   files: t.Array(
     t.Object({
       id: t.Number(),
-      path: t.String(),
+      path: t.String({ description: "Le chemin, sinon l'URL." }),
+      url: t.Nullable(t.String()),
+      hostname: t.Nullable(t.String()),
+      referrer: t.Nullable(t.String()),
+      timestamp: t.Nullable(t.String()),
+      source: t.String(),
       sha256: t.String(),
       status: t.String(),
       error: t.Nullable(t.String()),

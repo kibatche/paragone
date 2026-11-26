@@ -6,7 +6,7 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { ADDED_COLUMNS, SCHEMA } from "./constants";
+import { ADDED_COLUMNS, FILES_TABLE_BODY, SCHEMA } from "./constants";
 import type { ProjectInfo } from "./types";
 import { config } from "../config/config";
 
@@ -49,11 +49,38 @@ function addMissingColumns(database: Database): void {
   }
 }
 
+/**
+ * @brief Recrée `files` au schéma courant quand elle a encore la colonne `path` (`NOT NULL UNIQUE`,
+ *        que `ALTER` ne sait pas rendre nullable). Les clés étrangères sont suspendues le temps de la
+ *        copie : `matches` garde ses `file_id`.
+ */
+function migrateFilesTable(database: Database): void {
+  const columns = database
+    .query<{ name: string }, []>("PRAGMA table_info(files)")
+    .all();
+  if (!columns.some((c) => c.name === "path")) return;
+  database.run("PRAGMA foreign_keys = OFF");
+  try {
+    database.transaction(() => {
+      database.run(`CREATE TABLE files_new ${FILES_TABLE_BODY}`);
+      database.run(
+        `INSERT INTO files_new (id, file_path, source, sha256, status, error, scanned_at)
+         SELECT id, path, 'dir', sha256, status, error, scanned_at FROM files`,
+      );
+      database.run("DROP TABLE files");
+      database.run("ALTER TABLE files_new RENAME TO files");
+    })();
+  } finally {
+    database.run("PRAGMA foreign_keys = ON");
+  }
+}
+
 /** @brief Ouvre la base, la crée avec son dossier si besoin, et la met au schéma courant. */
 function openDatabase(path: string): Database {
   mkdirSync(dirname(path), { recursive: true });
   const database = new Database(path, { readwrite: true, create: true });
   configureConnection(database);
+  migrateFilesTable(database);
   createSchema(database);
   addMissingColumns(database);
   return database;

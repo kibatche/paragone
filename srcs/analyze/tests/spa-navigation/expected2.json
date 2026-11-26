@@ -1,0 +1,206 @@
+[
+  {
+    "filePath": "spa-navigation/files/2.js",
+    "analyzerName": "spa-navigation",
+    "value": "$location.path(document.location.hash.substr(1))",
+    "start": {
+      "line": 3,
+      "column": 0,
+      "index": 71
+    },
+    "end": {
+      "line": 3,
+      "column": 48,
+      "index": 119
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CSPT",
+          "OPEN_REDIRECT"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "spa-navigation",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$location.path(document.location.hash.substr(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 3,
+                  "column": 15,
+                  "index": 86
+                },
+                "end": {
+                  "line": 3,
+                  "column": 37,
+                  "index": 108
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$location.path(document.location.hash.substr(1))",
+            "loc": {
+              "start": {
+                "line": 3,
+                "column": 0,
+                "index": 71
+              },
+              "end": {
+                "line": 3,
+                "column": 48,
+                "index": 119
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "spa-navigation/files/2.js",
+    "analyzerName": "spa-navigation",
+    "value": "$location.url(document.location.hash.substr(1))",
+    "start": {
+      "line": 2,
+      "column": 0,
+      "index": 22
+    },
+    "end": {
+      "line": 2,
+      "column": 47,
+      "index": 69
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "CSPT",
+          "OPEN_REDIRECT"
+        ],
+        "hash": "9c05494c2bf4d60a386db0bc33d78b138406e473b17b63262938b908805e90ab",
+        "analyzerName": "spa-navigation",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "EXPR",
+        "taint": {
+          "verdict": "SOURCE_REACHED",
+          "sources": [
+            "location Read"
+          ],
+          "findings": [
+            {
+              "kind": "INTERNAL",
+              "knownSource": "location Read",
+              "sourceString": "$location.url(document.location.hash.substr(1));",
+              "sanitizeMethod": "",
+              "nodeType": "MemberExpression",
+              "text": "document.location.hash",
+              "loc": {
+                "start": {
+                  "line": 2,
+                  "column": 14,
+                  "index": 36
+                },
+                "end": {
+                  "line": 2,
+                  "column": 36,
+                  "index": 58
+                }
+              },
+              "endReason": "",
+              "path": [
+                {
+                  "role": "callee",
+                  "nodeType": "CallExpression"
+                },
+                {
+                  "role": "object",
+                  "nodeType": "MemberExpression"
+                }
+              ],
+              "id": 0
+            }
+          ],
+          "omitted": {
+            "UNBOUND (base de la source)": 1,
+            "LITERAL": 1
+          },
+          "nodeCount": 6,
+          "kept": 1,
+          "traversed": 3,
+          "shared": 0,
+          "sink": {
+            "carrierText": "$location.url(document.location.hash.substr(1))",
+            "loc": {
+              "start": {
+                "line": 2,
+                "column": 0,
+                "index": 22
+              },
+              "end": {
+                "line": 2,
+                "column": 47,
+                "index": 69
+              }
+            },
+            "pattern": "EXPR#0",
+            "holes": [
+              {
+                "name": "EXPR#0",
+                "atStart": true
+              }
+            ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  }
+]

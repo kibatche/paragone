@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { IMPACT_CLASSES } from "../../analyze/constants/lead";
 import { parseCliOptions } from "../check_arguments";
 import {
-  checkAnalyze,
+  checkScanSources,
   config,
   loadConfig,
   setConfig,
@@ -99,8 +99,8 @@ describe("couches", () => {
 describe("validation", () => {
   it("refuse un analyze inexistant en nommant le champ", async () => {
     const args = cli();
-    args.analyze = join(project, "absent");
-    await expect(loadConfig(args)).rejects.toThrow("<analyze>");
+    args.analyzeDir = [join(project, "absent")];
+    await expect(loadConfig(args)).rejects.toThrow("<analyze-dir>");
   });
 
   it("dérive les chemins du dossier du projet", async () => {
@@ -131,7 +131,9 @@ describe("disque", () => {
       readFileSync(config.paragone_config_file, "utf8"),
     ) as Record<string, unknown>;
     for (const arg of [
-      "analyze",
+      "analyzeDir",
+      "analyzeJxscout",
+      "analyzeKatana",
       "classes",
       "scan",
       "judge",
@@ -176,22 +178,52 @@ describe("arguments", () => {
     expect(Object.values(args)).not.toContain(undefined);
   });
 
+  it("--jsonl atteint la config sans être écrit sur le disque", async () => {
+    const out = join(project, "leads.jsonl");
+    await loadConfig(cli("--jsonl", out));
+    expect(config.jsonl).toBe(out);
+    await writeConfigFileOnDisk();
+    expect(
+      JSON.parse(readFileSync(config.paragone_config_file, "utf8")),
+    ).not.toHaveProperty("jsonl");
+  });
+
+  it("--export-select vaut promising par défaut", async () => {
+    await loadConfig(cli());
+    expect(config.exportSelect).toBe("promising");
+    await loadConfig(cli("--export-select", "all"));
+    expect(config.exportSelect).toBe("all");
+  });
+
   it("renomme les options du projet en clés de schéma", () => {
     const args = cli("-n", "mon_projet");
     expect(args.paragone_project_path).toBe(project);
     expect(args.paragone_project_name).toBe("mon_projet");
   });
 
-  it("checkAnalyze refuse un chemin inexistant", () => {
-    expect(() => checkAnalyze(join(project, "absent"))).toThrow("<analyze>");
+  it("checkScanSources refuse un chemin inexistant et l'absence de source", () => {
+    const none = { analyzeDir: [], analyzeJxscout: [], analyzeKatana: [] };
+    expect(() =>
+      checkScanSources({ ...none, analyzeDir: [join(project, "absent")] }),
+    ).toThrow("<analyze-dir>");
+    expect(() =>
+      checkScanSources({ ...none, analyzeKatana: [project] }),
+    ).toThrow("<analyze-katana>");
+    expect(() => checkScanSources(none)).toThrow("<analyze>");
   });
 });
 
 describe("setConfig", () => {
   it("applique un analyze, des classes et un lot valides", async () => {
     await loadConfig(cli());
-    setConfig({ analyze: project, classes: ["cspt"], batch: 2 });
-    expect(config.analyze).toBe(project);
+    setConfig({
+      analyzeDir: [project],
+      analyzeJxscout: [],
+      analyzeKatana: [],
+      classes: ["cspt"],
+      batch: 2,
+    });
+    expect(config.analyzeDir).toEqual([project]);
     expect(config.classes).toEqual(["CSPT"]);
     expect(config.batch).toBe(2);
   });
@@ -199,7 +231,13 @@ describe("setConfig", () => {
   it("refuse une valeur invalide et laisse config intact", async () => {
     await loadConfig(cli());
     expect(() =>
-      setConfig({ analyze: project, classes: ["xss"], batch: 50 }),
+      setConfig({
+        analyzeDir: [project],
+        analyzeJxscout: [],
+        analyzeKatana: [],
+        classes: ["xss"],
+        batch: 50,
+      }),
     ).toThrow("<batch>");
     expect(config.batch).toBe(1);
   });

@@ -1,6 +1,6 @@
 /**
  * @author [A likely boring stuff made by] Shevek
- * @desc constants.ts : Vocabulaire du juge (scores, motifs de rejet, langues, analyzers par classe), la requête qu'il
+ * @desc constants.ts : Vocabulaire du juge (scores, motifs de rejet, analyzers par classe), la requête qu'il
  *       reçoit pour un lead, et les budgets de mise en forme du dossier.
  */
 
@@ -39,6 +39,8 @@ import { DYNAMIC_IMPORT_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec
 import { SCRIPT_ELEMENT_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec/script_element";
 import { WORKER_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec/worker";
 import { LODASH_TEMPLATE_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec/lodash_template";
+import { IMPORT_SCRIPTS_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec/import_scripts";
+import { ANGULAR_EXPRESSION_ANALYZER_NAME } from "../analyze/ast_analyzers/code_exec/angular_expression";
 import { POSTMESSAGE_ANALYZER_NAME } from "../analyze/ast_analyzers/web_message/postmessage";
 import { ONMESSAGE_ANALYZER_NAME } from "../analyze/ast_analyzers/web_message/onmessage";
 import { ONHASHCHANGE_ANALYZER_NAME } from "../analyze/ast_analyzers/web_message/onhashchange";
@@ -48,7 +50,7 @@ import { ADD_EVENT_LISTENER_ANALYZER_NAME } from "../analyze/ast_analyzers/web_m
 export interface JudgeRequest {
   /** Id du lead en base. */
   id: string;
-  /** Chemin du fichier embelli. Les numéros de ligne s'y rapportent. */
+  /** Nom du fichier embelli (chemin ou URL). Les numéros de ligne se rapportent à son contenu en base. */
   filePath: string;
   line: number;
   column: number;
@@ -68,11 +70,6 @@ export const REJECT_REASONS = [
   "SANITIZED",
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number];
-
-/** Langues dans lesquelles le dossier et les questions peuvent être rédigés. */
-export const JUDGE_LANGUAGES = ["fr", "en"] as const;
-export type JudgeLanguage = (typeof JUDGE_LANGUAGES)[number];
-export const DEFAULT_JUDGE_LANGUAGE: JudgeLanguage = "fr";
 
 /** Lignes de contexte de part et d'autre du sink. */
 export const FUNCTION_WINDOW_LINES = 12;
@@ -147,6 +144,8 @@ export const IMPACT_ANALYZERS: Record<ImpactClass, readonly string[]> = {
     SCRIPT_ELEMENT_ANALYZER_NAME,
     WORKER_ANALYZER_NAME,
     LODASH_TEMPLATE_ANALYZER_NAME,
+    IMPORT_SCRIPTS_ANALYZER_NAME,
+    ANGULAR_EXPRESSION_ANALYZER_NAME,
     JQUERY_ANALYZER_NAME,
   ],
   WEB_MESSAGE: [

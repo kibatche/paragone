@@ -2,6 +2,66 @@
   {
     "filePath": "location/files/1.js",
     "analyzerName": "location",
+    "value": "location.assign(\"https://example.com\")",
+    "start": {
+      "line": 22,
+      "column": 0,
+      "index": 719
+    },
+    "end": {
+      "line": 22,
+      "column": 38,
+      "index": 757
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT"
+        ],
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "https://example.com",
+        "taint": {
+          "verdict": "LITERAL_ONLY",
+          "sources": [],
+          "findings": [],
+          "omitted": {
+            "LITERAL": 1
+          },
+          "nodeCount": 1,
+          "kept": 0,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "location.assign(\"https://example.com\")",
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 0,
+                "index": 719
+              },
+              "end": {
+                "line": 22,
+                "column": 38,
+                "index": 757
+              }
+            },
+            "pattern": "https://example.com",
+            "holes": [],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/1.js",
+    "analyzerName": "location",
     "value": "location.href = \"https://example.com\"",
     "start": {
       "line": 4,
@@ -621,6 +681,66 @@
   {
     "filePath": "location/files/1.js",
     "analyzerName": "location",
+    "value": "location.replace(\"https://example.com\")",
+    "start": {
+      "line": 23,
+      "column": 0,
+      "index": 759
+    },
+    "end": {
+      "line": 23,
+      "column": 39,
+      "index": 798
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT"
+        ],
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "https://example.com",
+        "taint": {
+          "verdict": "LITERAL_ONLY",
+          "sources": [],
+          "findings": [],
+          "omitted": {
+            "LITERAL": 1
+          },
+          "nodeCount": 1,
+          "kept": 0,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "location.replace(\"https://example.com\")",
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 0,
+                "index": 759
+              },
+              "end": {
+                "line": 23,
+                "column": 39,
+                "index": 798
+              }
+            },
+            "pattern": "https://example.com",
+            "holes": [],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/1.js",
+    "analyzerName": "location",
     "value": "obj.location.href = \"https://example.com\"",
     "start": {
       "line": 37,
@@ -667,6 +787,66 @@
                 "line": 37,
                 "column": 41,
                 "index": 1108
+              }
+            },
+            "pattern": "https://example.com",
+            "holes": [],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/1.js",
+    "analyzerName": "location",
+    "value": "window.location.assign(\"https://example.com\")",
+    "start": {
+      "line": 27,
+      "column": 0,
+      "index": 852
+    },
+    "end": {
+      "line": 27,
+      "column": 45,
+      "index": 897
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT"
+        ],
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "https://example.com",
+        "taint": {
+          "verdict": "LITERAL_ONLY",
+          "sources": [],
+          "findings": [],
+          "omitted": {
+            "LITERAL": 1
+          },
+          "nodeCount": 1,
+          "kept": 0,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location.assign(\"https://example.com\")",
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 0,
+                "index": 852
+              },
+              "end": {
+                "line": 27,
+                "column": 45,
+                "index": 897
               }
             },
             "pattern": "https://example.com",
@@ -991,6 +1171,66 @@
                 "atStart": true
               }
             ],
+            "holesMapped": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "filePath": "location/files/1.js",
+    "analyzerName": "location",
+    "value": "window.location.replace(\"https://example.com\")",
+    "start": {
+      "line": 28,
+      "column": 0,
+      "index": 899
+    },
+    "end": {
+      "line": 28,
+      "column": 46,
+      "index": 945
+    },
+    "leads": [
+      {
+        "schemaVersion": 2,
+        "class": [
+          "OPEN_REDIRECT"
+        ],
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "analyzerName": "location",
+        "slot": {
+          "kind": "call-argument",
+          "index": 0
+        },
+        "reconstructed": "https://example.com",
+        "taint": {
+          "verdict": "LITERAL_ONLY",
+          "sources": [],
+          "findings": [],
+          "omitted": {
+            "LITERAL": 1
+          },
+          "nodeCount": 1,
+          "kept": 0,
+          "traversed": 0,
+          "shared": 0,
+          "sink": {
+            "carrierText": "window.location.replace(\"https://example.com\")",
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 0,
+                "index": 899
+              },
+              "end": {
+                "line": 28,
+                "column": 46,
+                "index": 945
+              }
+            },
+            "pattern": "https://example.com",
+            "holes": [],
             "holesMapped": false
           }
         }

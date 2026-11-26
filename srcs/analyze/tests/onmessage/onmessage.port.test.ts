@@ -10,7 +10,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { analyzeFile } from "../../analyzer";
+import { analyzeSource, sourceOfName } from "../../analyzer";
 import { type AnalyzerMatch } from "../../constants/types";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "onmessage-analyzer-"));
@@ -21,15 +21,13 @@ afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
 /**
  * @brief Analyse une source JS littérale avec le seul analyzer onmessage.
  * @param source Code JavaScript à analyser.
- * @return Les matches retournés par analyzeFile.
+ * @return Les matches retournés par analyzeSource.
  *
- * Écrit la source dans un fichier temporaire : analyzeFile prend un chemin, pas une
- * chaîne. Passe donc par le vrai chemin de parsing (extension .js → plugin jsx).
+ * Nomme la source d'un fichier `.js` du dossier temporaire : le parseur prend le plugin jsx.
  */
-async function analyze(source: string): Promise<AnalyzerMatch[]> {
+function analyze(source: string): AnalyzerMatch[] {
   const filePath = path.join(tmpDir, `${fileCounter++}.js`);
-  fs.writeFileSync(filePath, source);
-  return analyzeFile(filePath, ["onmessage"]);
+  return analyzeSource(sourceOfName(filePath, source), ["onmessage"]);
 }
 
 /**

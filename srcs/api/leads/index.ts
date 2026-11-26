@@ -6,9 +6,9 @@
 
 import { Elysia } from "elysia";
 import { QUEUE_MASKS } from "../../db/constants";
+import { getLeadAsset } from "../../db/asset";
 import { countQueue, getLead, listDuplicates, listLeads } from "../../db/queue";
 import type { ListFilters } from "../../db/types";
-import { DEFAULT_JUDGE_LANGUAGE } from "../../judge/constants";
 import { buildLeadDossier } from "../../judge/dossier";
 import { CommonModel } from "../common/model";
 import { API_PREFIX } from "../../config/constants";
@@ -59,7 +59,11 @@ export const leads = new Elysia({ prefix: API_PREFIX, name: "api.leads" })
   })
   .get(
     "/lead/:id",
-    ({ params, status }) => getLead(params.id) ?? status(404, notFound),
+    ({ params, status }) => {
+      const lead = getLead(params.id);
+      if (!lead) return status(404, notFound);
+      return { ...lead, asset: getLeadAsset(params.id) ?? null };
+    },
     {
       params: CommonModel.id,
       response: { 200: LeadsModel.detail, 404: CommonModel.error },
@@ -71,14 +75,13 @@ export const leads = new Elysia({ prefix: API_PREFIX, name: "api.leads" })
   )
   .get(
     "/lead/:id/dossier",
-    ({ params, query, status }) => {
+    ({ params, status }) => {
       const lead = getLead(params.id);
       if (!lead) return status(404, notFound);
-      return buildLeadDossier(lead, query.lang ?? DEFAULT_JUDGE_LANGUAGE);
+      return buildLeadDossier(lead);
     },
     {
       params: CommonModel.id,
-      query: LeadsModel.dossierQuery,
       response: { 200: LeadsModel.dossier, 404: CommonModel.error },
       detail: {
         tags: ["leads"],

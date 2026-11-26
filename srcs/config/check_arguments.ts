@@ -2,7 +2,7 @@ import { IMPACT_CLASSES } from "../analyze/constants/lead";
 import { Command, Option, type OptionValues } from "commander";
 import type { ZodType } from "zod";
 import { PartialProjectSchema } from "./types";
-import { SERVER_OPTIONS } from "./constants";
+import { EXPORT_SELECTS, SERVER_OPTIONS } from "./constants";
 
 export function isClassesCorrect(classes: string[]): boolean {
   let correctClasses = false;
@@ -37,6 +37,11 @@ function collectList(value: string, previous: string[] = []): string[] {
   return [...previous, ...items];
 }
 
+/** @description Accumule une option répétable de chemins : une virgule fait partie d'un chemin. */
+function collectPaths(value: string, previous: string[] = []): string[] {
+  return [...previous, value];
+}
+
 function withGroup(heading: string, options: Option[]): Option[] {
   return options.map((option) => option.helpGroup(heading));
 }
@@ -56,7 +61,18 @@ function projectOptions(): Option[] {
 
 function analysisOptions(): Option[] {
   return [
-    new Option("-a, --analyze <path>", "Dossier ou fichier à scanner"),
+    new Option(
+      "-a, --analyze-dir <path...>",
+      "Dossier ou fichier JS à scanner. Répétable",
+    ).argParser(collectPaths),
+    new Option(
+      "--analyze-jxscout <db...>",
+      "Base jxscout (db.sql) dont les JS sont scannés. Répétable",
+    ).argParser(collectPaths),
+    new Option(
+      "--analyze-katana <jsonl...>",
+      "Sortie JSONL de katana dont les JS sont scannés. Répétable",
+    ).argParser(collectPaths),
     new Option(
       "-c, --classes <classes...>",
       `Classes de vulnérabilité à envoyer au juge, parmi : ${IMPACT_CLASSES.join(", ")}, ALL. Insensible à la casse, répétable ou séparée par des virgules (défaut : toutes)`,
@@ -75,6 +91,19 @@ function judgeOptions(): Option[] {
       "-b, --batch <n>",
       `Nombre de dossier(s) à envoyer au juge, strictement entre 0 et 10 (défaut : ${defaultOf(PartialProjectSchema.shape.batch)})`,
     ),
+  ];
+}
+
+function outputOptions(): Option[] {
+  return [
+    new Option(
+      "--jsonl <file>",
+      "Écrit la file de triage dans le fichier <file>, au format jsonl.",
+    ),
+    new Option(
+      "--export-select <select>",
+      `Leads écrits par --jsonl : all (tous, hors doublons et littéraux), promising (source atteinte ou jugé HIGH/MEDIUM), judged (jugé HIGH, MEDIUM ou IN_DEPTH) (défaut : ${defaultOf(PartialProjectSchema.shape.exportSelect)})`,
+    ).choices(EXPORT_SELECTS),
   ];
 }
 
@@ -119,6 +148,7 @@ export function buildProgram(): Command {
     withGroup("Projet :", projectOptions()),
     withGroup("Analyse :", analysisOptions()),
     withGroup("Jugement :", judgeOptions()),
+    withGroup("Sortie :", outputOptions()),
     withGroup(
       "Serveur (host, port, cors et public n'ont d'effet qu'avec --serve) :",
       serverOptions(),
@@ -145,10 +175,14 @@ function assertServerOptionsNeedServe(program: Command): void {
 }
 
 function assertAnalyzeGivenToScan(program: Command): void {
-  const { analyze, scan, serve, reset } = program.opts();
-  if (analyze !== undefined) return;
+  const { analyzeDir, analyzeJxscout, analyzeKatana, scan, serve, reset } =
+    program.opts();
+  if ([analyzeDir, analyzeJxscout, analyzeKatana].some((s) => s !== undefined))
+    return;
   if (reset === true || (scan === true && serve !== true)) {
-    program.error("--analyze : option obligatoire pour lancer un scan.");
+    program.error(
+      "--analyze-dir, --analyze-jxscout ou --analyze-katana : une source est obligatoire pour lancer un scan.",
+    );
   }
 }
 

@@ -12,7 +12,7 @@ import {
   LEAD_KINDS,
 } from "../../analyze/constants/lead";
 import { HUMAN_SCORES } from "../../db/constants";
-import { JUDGE_LANGUAGES, JUDGE_SCORES } from "../../judge/constants";
+import { JUDGE_SCORES } from "../../judge/constants";
 import { CommonModel, oneOf } from "../common/model";
 
 const flag = t.Optional(CommonModel.flag);
@@ -129,16 +129,21 @@ export const LeadsModel = {
     match_text: t.String(),
     line: t.Number(),
     column: t.Number(),
+    end_line: t.Number(),
+    end_column: t.Number(),
     file: t.String(),
-    judgements: t.Array(judgement),
-    duplicates: t.Number(),
-  }),
-  dossierQuery: t.Object({
-    lang: t.Optional(
-      oneOf(JUDGE_LANGUAGES, {
-        description: "Langue du dossier ; fr par défaut.",
+    asset: t.Nullable(
+      t.Object({
+        url: t.Nullable(t.String()),
+        hostname: t.Nullable(t.String()),
+        file_path: t.Nullable(t.String()),
+        referrer: t.Nullable(t.String()),
+        timestamp: t.Nullable(t.String()),
+        source: t.String(),
       }),
     ),
+    judgements: t.Array(judgement),
+    duplicates: t.Number(),
   }),
   dossier: t.Object({
     analyzerName: t.String(),

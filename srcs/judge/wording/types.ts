@@ -1,8 +1,7 @@
 /**
  * @author [A likely boring stuff made by] Shevek
  * @desc types.ts : Forme de tout texte envoyé au modèle : le dossier commun, le rubric et les lignes
- *       propres à chaque classe. Chaque langue fournit un `Wording` complet ; le compilateur refuse
- *       une traduction à laquelle il manque une phrase.
+ *       propres à chaque classe. Le compilateur refuse un `Wording` auquel il manque une phrase.
  */
 
 import type {
@@ -94,6 +93,8 @@ export interface CodeExecLines {
   scriptElement: string;
   worker: string;
   lodashTemplate: string;
+  importScripts: string;
+  angularExpression: string;
   jquery: string;
   otherSink: (analyzer: string) => string;
 }
@@ -132,7 +133,7 @@ export interface ClassWording<Lines> {
   analyzerGuidance: Record<string, string>;
 }
 
-/** Tout le texte d'une langue. */
+/** Tout le texte du juge. */
 export interface Wording {
   case: CaseWording;
   CSPT: ClassWording<CsptLines>;

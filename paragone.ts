@@ -2,6 +2,7 @@
 
 import {
   config,
+  hasScanSources,
   loadConfig,
   writeConfigFileOnDisk,
 } from "./srcs/config/config";
@@ -11,11 +12,13 @@ import { ZERO_USAGE } from "./srcs/cli/usage/constants";
 import { formatUsage, addUsage } from "./srcs/cli/usage/usage";
 import { createJevClient } from "./srcs/judge/jev/client";
 import { ensureScan } from "./srcs/scan/scan";
+import { writeLeadsJsonl } from "./srcs/export/leads_jsonl";
 import type { Usage } from "./srcs/cli/usage/types";
 import { existsSync, mkdirSync } from "node:fs";
 import { confirmReset, destroyParagoneDir } from "./srcs/cli/reset/reset";
 import { parseCliOptions } from "./srcs/config/check_arguments";
 import { initDatabase } from "./srcs/db/db";
+import { handleSignalBeforeExit } from "./srcs/signal/handle_signal";
 
 async function main() {
   try {
@@ -46,10 +49,9 @@ async function main() {
     writeConfigFileOnDisk();
   }
   initDatabase();
-  if (
-    config.analyze !== undefined &&
-    (config.scan === true || config.reset === true)
-  )
+  process.on("SIGINT", handleSignalBeforeExit);
+  process.on("SIGTERM", handleSignalBeforeExit);
+  if (hasScanSources(config) && (config.scan === true || config.reset === true))
     await ensureScan();
   if (config.judge === true) {
     try {
@@ -70,6 +72,15 @@ async function main() {
       log(`\n[ERROR]: ${e}`);
       process.exit(1);
     }
+  }
+  if (config.jsonl !== undefined) {
+    const written = await writeLeadsJsonl(config.jsonl, config.exportSelect);
+    log(
+      `[export] ${written} leads (${config.exportSelect}) → ${config.jsonl}` +
+        (written === 0 && config.exportSelect === "judged"
+          ? " : aucun lead jugé HIGH, MEDIUM ou IN_DEPTH, voir --judge ou --export-select all"
+          : ""),
+    );
   }
   if (config.serve === true) {
     try {

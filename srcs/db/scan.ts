@@ -13,23 +13,50 @@ import {
 } from "../analyze/constants/lead";
 import type { AnalyzerMatch } from "../analyze/constants/types";
 import { dedupKey } from "../analyze/taint/taint_report";
+import { FILE_LABEL } from "./constants";
+import { compressContent } from "./content";
 import { getDatabase, readCount, withContext } from "./db";
 import type {
   FileFilters,
+  FileIdentity,
+  FileState,
   FileRow,
   FileScan,
   MatchFilters,
   MatchRow,
 } from "./types";
 
-/** @brief Empreinte enregistrée d'un fichier, ou undefined s'il n'a jamais été scanné. */
-export function getFileSha256(path: string): string | undefined {
-  const row = getDatabase()
-    .query<{ sha256: string }, [string]>(
-      "SELECT sha256 FROM files WHERE path = ?",
+/** Id du fichier désigné par `identity`, `url` d'abord, puis `file_path`. */
+function findFileId(
+  database: Database,
+  identity: FileIdentity,
+): number | undefined {
+  const { url, filePath } = identity;
+  const byColumn = (column: "url" | "file_path", value: string | null) =>
+    value === null
+      ? undefined
+      : database
+          .query<{ id: number }, [string]>(
+            `SELECT id FROM files WHERE ${column} = ?`,
+          )
+          .get(value)?.id;
+  return byColumn("url", url) ?? byColumn("file_path", filePath);
+}
+
+/** @brief Ce que la base sait du fichier, ou undefined s'il n'a jamais été scanné. */
+export function getFileState(identity: FileIdentity): FileState | undefined {
+  const database = getDatabase();
+  const id = findFileId(database, identity);
+  if (id === undefined) return undefined;
+  const row = database
+    .query<{ sha256: string; hasContent: number }, [number]>(
+      `SELECT sha256, EXISTS (SELECT 1 FROM file_contents WHERE file_id = files.id) hasContent
+       FROM files WHERE id = ?`,
     )
-    .get(path);
-  return row?.sha256;
+    .get(id);
+  return row
+    ? { sha256: row.sha256, hasContent: row.hasContent === 1 }
+    : undefined;
 }
 
 /** @brief Nombre de lignes d'une des tables du modèle. */
@@ -39,18 +66,90 @@ export function countRows(
   return readCount(getDatabase(), `SELECT count(*) AS count FROM ${table}`);
 }
 
-/** @brief Id du fichier (inséré, ou mis à jour s'il était déjà scanné). */
-function writeFile(database: Database, scan: FileScan): number {
-  const row = database
-    .query<{ id: number }, SQLQueryBindings[]>(
-      `INSERT INTO files (path, sha256, status, error, scanned_at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(path) DO UPDATE SET sha256 = excluded.sha256, status = excluded.status,
-         error = excluded.error, scanned_at = excluded.scanned_at
-       RETURNING id`,
+/**
+ * @brief Supprime la ligne `file_path` d'un fichier que `url` retrouve sur une autre ligne : un même
+ *        fichier connu sous deux identités n'en fait qu'un. La cascade emporte ses matches.
+ */
+function dropDuplicateIdentity(
+  database: Database,
+  keptId: number,
+  filePath: string | null,
+): void {
+  if (filePath === null) return;
+  database
+    .query<null, [string, number]>(
+      "DELETE FROM files WHERE file_path = ? AND id != ?",
     )
-    .get(scan.path, scan.sha256, scan.status, scan.error ?? null, Date.now());
-  if (!row) throw new Error(`Error [writeFile]: aucun id pour ${scan.path}`);
-  return row.id;
+    .run(filePath, keptId);
+}
+
+/**
+ * @brief Id du fichier, inséré ou mis à jour. Une valeur déjà connue de `url`, `hostname`,
+ *        `file_path` et `referrer` est conservée : l'autre outil ne fait que les compléter. Le
+ *        `sha256`, la `source` et le contenu sont ceux du dernier import ; si le `sha256` change, les
+ *        matches de l'ancienne version sont supprimés avec leurs leads, jugements et runs.
+ */
+function writeFile(database: Database, scan: FileScan): number {
+  const existing = findFileId(database, scan);
+  if (existing !== undefined)
+    dropDuplicateIdentity(database, existing, scan.filePath);
+  const values = [
+    scan.url,
+    scan.hostname,
+    scan.filePath,
+    scan.referrer,
+    scan.timestamp,
+    scan.source,
+    scan.sha256,
+    scan.status,
+    scan.error ?? null,
+    Date.now(),
+  ];
+  if (existing === undefined) {
+    const row = database
+      .query<{ id: number }, SQLQueryBindings[]>(
+        `INSERT INTO files (url, hostname, file_path, referrer, timestamp, source, sha256, status,
+           error, scanned_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      )
+      .get(...values);
+    if (!row)
+      throw new Error(`Error [writeFile]: aucun id pour ${fileLabel(scan)}`);
+    return row.id;
+  }
+  const previous = database
+    .query<{ sha256: string }, [number]>(
+      "SELECT sha256 FROM files WHERE id = ?",
+    )
+    .get(existing);
+  if (previous?.sha256 !== scan.sha256) {
+    database
+      .query<null, [number]>("DELETE FROM matches WHERE file_id = ?")
+      .run(existing);
+  }
+  database
+    .query<null, SQLQueryBindings[]>(
+      `UPDATE files SET url = coalesce(url, ?), hostname = coalesce(hostname, ?),
+         file_path = coalesce(file_path, ?), referrer = coalesce(referrer, ?),
+         timestamp = coalesce(?, timestamp), source = ?, sha256 = ?, status = ?, error = ?,
+         scanned_at = ? WHERE id = ?`,
+    )
+    .run(...values, existing);
+  return existing;
+}
+
+/** @brief Remplace le contenu stocké du fichier. */
+function writeContent(database: Database, fileId: number, text: string): void {
+  database
+    .query<null, SQLQueryBindings[]>(
+      `INSERT INTO file_contents (file_id, content) VALUES (?, ?)
+       ON CONFLICT(file_id) DO UPDATE SET content = excluded.content`,
+    )
+    .run(fileId, compressContent(text));
+}
+
+/** @brief Nom d'un fichier dans les messages : son URL, sinon son chemin. */
+function fileLabel(identity: FileIdentity): string {
+  return identity.url ?? identity.filePath ?? "(fichier sans identité)";
 }
 
 /** @brief Id du match (inséré, ou déjà présent à la même position). */
@@ -160,6 +259,7 @@ export function saveFileScan(scan: FileScan): number {
   const database = getDatabase();
   const writeAll = database.transaction((): number => {
     const fileId = writeFile(database, scan);
+    if (scan.content !== null) writeContent(database, fileId, scan.content);
     let added = 0;
     for (const match of scan.matches) {
       const matchId = writeMatch(database, fileId, match);
@@ -167,7 +267,7 @@ export function saveFileScan(scan: FileScan): number {
     }
     return added;
   });
-  return withContext("saveFileScan", scan.path, writeAll);
+  return withContext("saveFileScan", fileLabel(scan), writeAll);
 }
 
 type Bindings = Record<string, string | number | null>;
@@ -194,8 +294,20 @@ function fileWhere(filters: FileFilters): { where: string[]; args: Bindings } {
     where.push("f.status = $status");
     args.$status = filters.status;
   }
+  if (filters.source) {
+    where.push("f.source = $source");
+    args.$source = filters.source;
+  }
+  if (filters.hostname) {
+    where.push("f.hostname = $hostname");
+    args.$hostname = filters.hostname.toLowerCase();
+  }
+  if (filters.url) {
+    where.push("f.url LIKE $url");
+    args.$url = `%${filters.url}%`;
+  }
   if (filters.q) {
-    where.push("f.path LIKE $q");
+    where.push(`${FILE_LABEL} LIKE $q`);
     args.$q = `%${filters.q}%`;
   }
   return { where, args };
@@ -207,10 +319,10 @@ export function listFiles(filters: FileFilters = {}): FileRow[] {
     const { where, args } = fileWhere(filters);
     return getDatabase()
       .query<FileRow, SQLQueryBindings[]>(
-        `SELECT f.id, f.path, f.sha256, f.status, f.error, f.scanned_at,
+        `SELECT f.id, ${FILE_LABEL} path, f.url, f.hostname, f.referrer, f.timestamp, f.source, f.sha256, f.status, f.error, f.scanned_at,
            (SELECT count(*) FROM matches m WHERE m.file_id = f.id) matches,
            (SELECT count(*) FROM leads l JOIN matches m ON m.id = l.match_id WHERE m.file_id = f.id) leads
-         FROM files f${whereClause(where)} ORDER BY f.path LIMIT $limit OFFSET $offset`,
+         FROM files f${whereClause(where)} ORDER BY path LIMIT $limit OFFSET $offset`,
       )
       .all({ ...args, ...pageOf(filters.limit, filters.offset) });
   });
@@ -251,11 +363,11 @@ export function listMatches(filters: MatchFilters = {}): MatchRow[] {
     const { where, args } = matchWhere(filters);
     return getDatabase()
       .query<MatchRow, SQLQueryBindings[]>(
-        `SELECT m.id, m.file_id, f.path file, m.analyzer, m.value, m.start_line, m.start_column,
+        `SELECT m.id, m.file_id, ${FILE_LABEL} file, m.analyzer, m.value, m.start_line, m.start_column,
            m.end_line, m.end_column,
            (SELECT count(*) FROM leads l WHERE l.match_id = m.id) leads
          FROM matches m JOIN files f ON f.id = m.file_id${whereClause(where)}
-         ORDER BY f.path, m.start_line, m.start_column, m.id LIMIT $limit OFFSET $offset`,
+         ORDER BY file, m.start_line, m.start_column, m.id LIMIT $limit OFFSET $offset`,
       )
       .all({ ...args, ...pageOf(filters.limit, filters.offset) });
   });

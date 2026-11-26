@@ -1,7 +1,8 @@
 /**
  * @author [A likely boring stuff made by] Shevek
  * @desc spa_navigation.ts : Navigation d'application monopage : `router.push|replace|navigate|navigateByUrl(x)`
- *       (vue-router, Angular, Next), `navigate(x)` (react-router) et `history.pushState|replaceState(s, t, url)`.
+ *       (vue-router, Angular, Next), `navigate(x)` (react-router), `$location.url|path(x)` (AngularJS) et
+ *       `history.pushState|replaceState(s, t, url)`.
  *       La valeur choisit la route, donc les vues et les appels d'API qui la suivent.
  */
 import { type AnalyzerMatch, type AnalyzerParams } from "../../constants/types";
@@ -26,6 +27,9 @@ export const SPA_NAVIGATION_ANALYZER_NAME = "spa-navigation";
 const ROUTER_NAMES = ["router", "$router"];
 const ROUTER_METHODS = ["push", "replace", "navigate", "navigateByUrl"];
 const HISTORY_METHODS = ["pushState", "replaceState"];
+// AngularJS : `$location.url(x)` et `$location.path(x)` changent la route ; sans argument ce sont des lecteurs.
+const LOCATION_SERVICE_NAMES = ["$location"];
+const LOCATION_SERVICE_METHODS = ["url", "path"];
 const NAVIGATE_FUNCTION = "navigate";
 
 // history.pushState(state, title, url) : l'URL est le troisième argument.
@@ -76,6 +80,11 @@ export function getNavigationUrlIndex(
     return node.arguments.length > HISTORY_URL_INDEX
       ? HISTORY_URL_INDEX
       : undefined;
+  if (
+    LOCATION_SERVICE_METHODS.includes(method) &&
+    isNamedReceiver(node.callee.object, LOCATION_SERVICE_NAMES)
+  )
+    return node.arguments.length >= 1 ? 0 : undefined;
   return undefined;
 }
 

@@ -6,7 +6,12 @@
 
 import { type SQLQueryBindings } from "bun:sqlite";
 import type { Lead } from "../analyze/constants/lead";
-import { JUDGEABLE_LEADS, NOT_JUDGED, VERDICT_ORDER } from "./constants";
+import {
+  FILE_LABEL,
+  JUDGEABLE_LEADS,
+  NOT_JUDGED,
+  VERDICT_ORDER,
+} from "./constants";
 import { getDatabase, readCount, withContext } from "./db";
 import type { JudgementRecord, LeadToJudge, LeadToJudgeRow } from "./types";
 
@@ -24,7 +29,7 @@ function toLeadToJudge(row: LeadToJudgeRow): LeadToJudge {
 export function listLeadsToJudge(cls: string): LeadToJudge[] {
   const rows = getDatabase()
     .query<LeadToJudgeRow, [{ $cls: string }]>(
-      `SELECT l.id, l.lead, f.path, m.start_line, m.start_column
+      `SELECT l.id, l.lead, ${FILE_LABEL} path, m.start_line, m.start_column
        FROM leads l JOIN matches m ON m.id = l.match_id JOIN files f ON f.id = m.file_id
        WHERE ${JUDGEABLE_LEADS} AND ${NOT_JUDGED}
        ORDER BY ${VERDICT_ORDER}, l.id`,

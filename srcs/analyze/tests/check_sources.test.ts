@@ -4,19 +4,14 @@
  *       `setItem(…)`/`postMessage(…)` valent `undefined`, `window.open(…)` une `Window`. Témoin : une
  *       vraie lecture (`getItem`) reste une source.
  */
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { analyzeFile } from "../analyzer";
-
-const dir = mkdtempSync(join(tmpdir(), "jsa-check-sources-"));
+import { analyzeSource, sourceOfName } from "../analyzer";
 
 /** @brief Sources du lead `innerHTML` quand `x` reçoit `expression`. */
 async function sourcesOf(name: string, expression: string): Promise<string[]> {
-  const file = join(dir, `${name}.js`);
-  writeFileSync(file, `var x = ${expression};\ndocument.body.innerHTML = x;\n`);
-  const matches = await analyzeFile(file, ["inner-html"]);
+  const file = `${name}.js`;
+  const text = `var x = ${expression};\ndocument.body.innerHTML = x;\n`;
+  const matches = analyzeSource(sourceOfName(file, text), ["inner-html"]);
   const lead = matches[0]?.leads?.[0];
   if (!lead?.taint)
     throw new Error(`Error [test]: aucun lead taint pour ${expression}`);
