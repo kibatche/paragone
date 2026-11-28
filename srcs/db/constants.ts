@@ -3,10 +3,6 @@
  * @desc constants.ts : classes jugeables, telles que la CLI, la config et le front les connaissent,
  *       états d'un fichier scanné, schéma, et fragments SQL partagés du juge et de la file de triage.
  */
-import { IMPACT_CLASSES } from "../analyze/constants/lead";
-
-export const VALID_SINK_TYPES = new Set<string>(IMPACT_CLASSES);
-
 /**
  * État d'un fichier dans `files` : `ok` analysé, `not_js` contenu balisé (HTML) écarté sans
  * analyse, `parse_error` rejeté par le parseur.

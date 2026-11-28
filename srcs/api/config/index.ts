@@ -8,6 +8,7 @@ import { Elysia } from "elysia";
 import { config, setConfig } from "../../config/config";
 import { CommonModel } from "../common/model";
 import { API_PREFIX } from "../../config/constants";
+import { errorMessage } from "../../errors/error_message";
 import { ConfigModel } from "./model";
 
 function view() {
@@ -37,8 +38,7 @@ export const configuration = new Elysia({
       try {
         setConfig(body);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return status(400, { error: message });
+        return status(400, { error: errorMessage(error) });
       }
       return view();
     },

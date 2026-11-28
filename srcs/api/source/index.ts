@@ -10,13 +10,10 @@ import { readFileSource, readLeadSource } from "../../paths/source";
 import { CommonModel } from "../common/model";
 import { API_PREFIX } from "../../config/constants";
 import { openInEditor } from "../utils/editor";
+import { errorMessage } from "../../errors/error_message";
 import { SourceModel } from "./model";
 
 const notFound = { error: "lead ou fichier introuvable" };
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 export const source = new Elysia({ prefix: API_PREFIX, name: "api.source" })
   .get(
@@ -31,7 +28,7 @@ export const source = new Elysia({ prefix: API_PREFIX, name: "api.source" })
             : readFileSource(query.file!);
         return found ?? status(404, notFound);
       } catch (error) {
-        return status(404, { error: messageOf(error) });
+        return status(404, { error: errorMessage(error) });
       }
     },
     {
@@ -60,7 +57,7 @@ export const source = new Elysia({ prefix: API_PREFIX, name: "api.source" })
         return { ok: true as const };
       } catch (error) {
         console.error(error);
-        return status(500, { error: messageOf(error) });
+        return status(500, { error: errorMessage(error) });
       }
     },
     {

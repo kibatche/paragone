@@ -4,8 +4,6 @@
 
 import { join } from "node:path";
 
-export const DEFAULT_PROJECT_DIR = process.cwd();
-
 export const PARAGONE_DIR_NAME = ".paragone";
 export const PARAGONE_CONFIG_NAME = "paragone_config.json";
 export const PARAGONE_DB_NAME = "findings.db";

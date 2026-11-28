@@ -19,6 +19,7 @@ import {
   REJECTED_RANK,
 } from "./constants";
 import { getDatabase, readCount, withContext } from "./db";
+import { whereClause } from "./sql";
 import type {
   Breakdown,
   Judgement,
@@ -102,10 +103,6 @@ function buildQueueWhere(filters: ListFilters): {
     args.$q = `%${filters.q}%`;
   }
   return { where, args };
-}
-
-function whereClause(where: string[]): string {
-  return where.length ? ` WHERE ${where.join(" AND ")}` : "";
 }
 
 function countQueueWith(filters: ListFilters): number {

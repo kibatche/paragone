@@ -24,10 +24,6 @@ const APP = [
 ].join("\n");
 mkdirSync(corpus, { recursive: true });
 writeFileSync(join(corpus, "app.js"), APP);
-writeFileSync(
-  join(root, "program_rules.yaml"),
-  "raw:\n  scope:\n    in_scope:\n      - { asset: https://a.test, type: api, criticality: LOW }\n",
-);
 
 const { createApp } = await import("../app");
 await assertIsolated();
@@ -234,16 +230,5 @@ describe("cycle de vie d'un run", () => {
     expect(campaign.filter).toEqual({ verdicts: ["SOURCE_REACHED", "MIXED"] });
     expect(campaign.runs.length).toBeGreaterThanOrEqual(3);
     expect((await call("GET", "/campaigns/9999")).status).toBe(404);
-  });
-});
-
-describe("GET /rules", () => {
-  it("rend les règles du projet servi", async () => {
-    const response = await call<{ scope: { in_scope: { asset: string }[] } }>(
-      "GET",
-      "/rules",
-    );
-    expect(response.status).toBe(200);
-    expect(response.json.scope.in_scope[0]?.asset).toBe("https://a.test");
   });
 });

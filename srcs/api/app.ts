@@ -10,8 +10,9 @@ import { cors } from "@elysia/cors";
 import { openapi } from "@elysia/openapi";
 import { staticPlugin } from "@elysia/static";
 import { Elysia } from "elysia";
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { isDirectory } from "../path_utils/path_utils";
 import { createJevClient } from "../judge/jev/client";
 import { catalog } from "./catalog";
 import { configuration } from "./config";
@@ -25,7 +26,6 @@ import { jobs } from "./jobs";
 import { leads } from "./leads";
 import { meta } from "./meta";
 import { review } from "./review";
-import { rules } from "./rules";
 import { runs } from "./runs";
 import { source } from "./source";
 import { stats } from "./stats";
@@ -45,7 +45,6 @@ const TAGS = [
   },
   { name: "jobs", description: "Scan et juge lancés par l'API." },
   { name: "runs", description: "Campagnes et runs de tests en live." },
-  { name: "rules", description: "Règles du programme, forme simplifiée." },
 ];
 
 function isApiPath(pathname: string): boolean {
@@ -57,14 +56,6 @@ function isPagePath(method: string, pathname: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   if (pathname.startsWith("/openapi")) return false;
   return !/\.[^/]+$/.test(pathname);
-}
-
-function isDirectory(path: string): boolean {
-  try {
-    return statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
 }
 
 function assertDirectory(path: string): void {
@@ -110,7 +101,6 @@ export async function createApp(options: ApiOptions): Promise<Elysia> {
     .use(catalog)
     .use(configuration)
     .use(runs)
-    .use(rules)
     .use(jobs({ createClient: options.createJudgeClient ?? createJevClient }));
   app.use(
     await staticPlugin({ assets: publicDir, prefix: "/", indexHTML: true }),

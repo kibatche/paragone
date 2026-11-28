@@ -6,7 +6,7 @@
  */
 
 import {
-  IMPACT_CLASSES,
+  isImpactClass,
   type ImpactClass,
   type Lead,
 } from "../analyze/constants/lead";
@@ -48,10 +48,6 @@ export interface LeadDossier {
   verdictLegend: string | null;
   /** Phrase de chaque motif d'arrêt présent dans les origines du lead. */
   endKindLegend: Record<string, string>;
-}
-
-function isImpactClass(cls: string): cls is ImpactClass {
-  return (IMPACT_CLASSES as readonly string[]).includes(cls);
 }
 
 function presentEndKinds(

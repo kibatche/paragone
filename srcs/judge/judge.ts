@@ -5,7 +5,12 @@
  *       reste sans jugement pour le tour suivant ; une erreur permanente arrête le run.
  */
 
-import { IMPACT_CLASSES, type ImpactClass } from "../analyze/constants/lead";
+import {
+  IMPACT_CLASSES,
+  isImpactClass,
+  type ImpactClass,
+} from "../analyze/constants/lead";
+import { errorMessage } from "../errors/error_message";
 import {
   countJudgeableLeads,
   countRemainingJudge,
@@ -37,10 +42,6 @@ export function toJudgeRequest(lead: LeadToJudge): JudgeRequest {
     column: lead.column,
     lead: lead.lead,
   };
-}
-
-function isImpactClass(cls: string): cls is ImpactClass {
-  return (IMPACT_CLASSES as readonly string[]).includes(cls);
 }
 
 /** Ce qu'un lot doit savoir pour juger et pour tracer. */
@@ -83,7 +84,7 @@ function reportLeadError(
   ctx: BatchContext,
   err: unknown,
 ): void {
-  const message = err instanceof Error ? err.message : String(err);
+  const message = errorMessage(err);
   log(
     `[judge:${ctx.cls}] ⚠️  lot ${ctx.batch}/${ctx.of} : lead ${lead.id} sans jugement : ${message}`,
   );

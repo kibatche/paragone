@@ -5,7 +5,7 @@
  *       l'empreinte n'a pas changé est sauté.
  */
 import { SHA256 } from "bun";
-import { isMarkupContent } from "../paths/clean_unwanted_paths.ts";
+import { errorMessage } from "../errors/error_message";
 import { countRows, getFileState, saveFileScan } from "../db/scan.ts";
 import { log, logEvent } from "../cli/log/log.ts";
 import { analyzeSource, sourceOfName } from "../analyze/analyzer.ts";
@@ -31,6 +31,11 @@ function isInvalidSource(error: unknown): error is Error {
   );
 }
 
+/** Vrai si le contenu commence, espaces exclus, par une balise (`<!doctype`, `<html>`…) : ce n'est pas du JavaScript. */
+function isMarkupContent(content: string): boolean {
+  return content.trimStart().startsWith("<");
+}
+
 /** Nom d'un fichier dans les messages : son URL, sinon son chemin. */
 function labelOf(entry: SourceEntry): string {
   return entry.url ?? entry.filePath ?? "(fichier sans identité)";
@@ -50,7 +55,7 @@ async function scanEntry(
   try {
     content = await read();
   } catch (e) {
-    const error = e instanceof Error ? e.message : String(e);
+    const error = errorMessage(e);
     log(`[scan] ⚠️  ${label} : ${error}`);
     saveFileScan({
       ...origin,

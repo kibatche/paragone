@@ -10,6 +10,7 @@ import { countRemainingJudge } from "../db/judge";
 import { judgeClasses } from "../judge/judge";
 import type { JevClient } from "../judge/jev/client";
 import { ensureScan } from "../scan/scan";
+import { errorMessage } from "../errors/error_message";
 import { JobRefusal } from "./errors";
 import type { Job, JobKind, JobProgress, Jobs } from "./types";
 
@@ -20,10 +21,6 @@ interface JobRecord extends Job {
 
 let running: JobRecord | null = null;
 let finished: JobRecord | null = null;
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 function assertIdle(): void {
   if (running)
@@ -85,7 +82,7 @@ async function execute(
     record.state = "done";
   } catch (error) {
     record.state = "error";
-    record.error = messageOf(error);
+    record.error = errorMessage(error);
     log(`[job:${record.id}] ⚠️  ${record.error}`);
   } finally {
     record.ended_at = Date.now();
@@ -101,7 +98,7 @@ export function startScan(): Job {
   try {
     checkScanSources(config);
   } catch (error) {
-    throw new JobRefusal(400, messageOf(error), { cause: error });
+    throw new JobRefusal(400, errorMessage(error), { cause: error });
   }
   const record = register("scan", [], 0);
   void execute(record, async () => {
@@ -124,7 +121,7 @@ export function startJudge(createClient: () => JevClient): Job {
   } catch (error) {
     throw new JobRefusal(
       400,
-      `client du juge indisponible : ${messageOf(error)}`,
+      `client du juge indisponible : ${errorMessage(error)}`,
       { cause: error },
     );
   }

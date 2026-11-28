@@ -7,18 +7,15 @@
  *       qui orchestrent paragone.
  */
 import { writeFileSync } from "node:fs";
-import { config } from "../config/config";
 import type { ExportSelect } from "../config/constants";
 import { getLeadAsset } from "../db/asset";
 import { getLeadContentCompressed } from "../db/content";
 import { getLead, listLeads } from "../db/queue";
 import { listLeadRuns } from "../db/runs";
 import type { LeadDetail, ListRow, Run } from "../db/types";
-import { RulesError, readSimpleRules, type SimpleRules } from "../rules/rules";
-import { isInScope } from "../rules/scope";
 
 /** Version du schéma d'une ligne ; elle change quand une clé change de sens, apparaît ou disparaît. */
-export const EXPORT_SCHEMA = 2;
+export const EXPORT_SCHEMA = 3;
 
 /** Verdicts de taint exportés : une source est atteinte. */
 const TAINT_VERDICTS: ReadonlySet<string> = new Set([
@@ -45,27 +42,6 @@ function codeOf(leadId: number): { encoding: string; data: string } | null {
         encoding: "zstd+base64",
         data: Buffer.from(compressed).toString("base64"),
       };
-}
-
-/** @brief Le hostname est dans le périmètre du programme ; null sans hostname ou sans règles. */
-function scopeOf(
-  hostname: string | null,
-  rules: SimpleRules | undefined,
-): boolean | null {
-  return hostname === null || rules === undefined
-    ? null
-    : isInScope(hostname, rules);
-}
-
-/** @brief Les règles du programme, undefined si le projet n'en a pas ; un fichier invalide remonte. */
-async function readRulesIfAny(): Promise<SimpleRules | undefined> {
-  try {
-    return await readSimpleRules(config.paragone_project_path);
-  } catch (error) {
-    if (error instanceof RulesError && error.kind === "missing")
-      return undefined;
-    throw error;
-  }
 }
 
 /** Les leads écrits selon `--export-select`. */
@@ -102,7 +78,6 @@ function toRecord(
   detail: LeadDetail,
   row: Pick<ListRow, "priority" | "expectation">,
   runs: Run[],
-  rules: SimpleRules | undefined,
   generatedAt: string,
 ) {
   const asset = getLeadAsset(detail.id);
@@ -143,7 +118,6 @@ function toRecord(
       source: asset?.source ?? null,
     },
     code: codeOf(detail.id),
-    scope: { in_scope: scopeOf(asset?.hostname ?? null, rules) },
     judgements: detail.judgements.map((j) => ({
       class: j.class,
       score: j.score,
@@ -168,14 +142,12 @@ const PAGE_SIZE = 1000;
 
 /**
  * @brief Écrit dans `path`, en remplaçant son contenu, les leads de la file que `select` retient.
- * @throws si le fichier de règles du programme existe et n'est pas valide.
  * @return Le nombre de leads écrits.
  */
 export async function writeLeadsJsonl(
   path: string,
   select: ExportSelect,
 ): Promise<number> {
-  const rules = await readRulesIfAny();
   const generatedAt = new Date().toISOString();
   let lines = "";
   let count = 0;
@@ -190,7 +162,7 @@ export async function writeLeadsJsonl(
       const detail = getLead(row.id);
       if (!detail) continue;
       count++;
-      lines += `${JSON.stringify(toRecord(detail, row, listLeadRuns(row.id), rules, generatedAt))}\n`;
+      lines += `${JSON.stringify(toRecord(detail, row, listLeadRuns(row.id), generatedAt))}\n`;
     }
     if (page.length < PAGE_SIZE) break;
   }

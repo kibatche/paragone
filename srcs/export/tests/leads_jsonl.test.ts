@@ -55,10 +55,9 @@ describe("export/writeLeadsJsonl", () => {
         "live",
         "location",
         "schema",
-        "scope",
       ].sort(),
     );
-    expect(first.schema).toBe(2);
+    expect(first.schema).toBe(3);
     expect(new Date(String(first.generated_at)).toISOString()).toBe(
       first.generated_at,
     );
@@ -112,7 +111,6 @@ describe("export/writeLeadsJsonl", () => {
         Bun.zstdDecompressSync(Buffer.from(code, "base64")),
       ),
     ).toBe(readFileSync(join(corpus, "app.js"), "utf8"));
-    expect(first.scope).toEqual({ in_scope: null });
     expect(first.human).toEqual({ score: null, note: null, reviewed_at: null });
     expect(first.live).toEqual({ verdict: null, finished_at: null });
   });
@@ -148,51 +146,6 @@ describe("export/writeLeadsJsonl", () => {
         reject_reason: null,
       },
     ]);
-  });
-
-  it("renseigne in_scope depuis program_rules.yaml quand le fichier a un hostname", async () => {
-    writeFileSync(
-      join(root, "program_rules.yaml"),
-      `raw:\n  scope:\n    in_scope:\n      - { asset: "app.example.com", type: web_application, criticality: null }\n    out_of_scope: []\n`,
-    );
-    const { saveFileScan } = await import("../../db/scan");
-    const { analyzeSource, sourceOfName } =
-      await import("../../analyze/analyzer");
-    for (const hostname of ["app.example.com", "other.example.com"]) {
-      const text = `var ${hostname.split(".")[0]} = location.hash;\ndocument.body.innerHTML = ${hostname.split(".")[0]};\n`;
-      saveFileScan({
-        url: `https://${hostname}/m.js`,
-        filePath: null,
-        hostname,
-        referrer: null,
-        timestamp: null,
-        source: "katana",
-        sha256: hostname,
-        status: "ok",
-        content: text,
-        matches: analyzeSource(sourceOfName(`https://${hostname}/m.js`, text)),
-      });
-    }
-    const out = join(root, "scope.jsonl");
-    await writeLeadsJsonl(out, "promising");
-    const rows = readFileSync(out, "utf8")
-      .trim()
-      .split("\n")
-      .map(
-        (l) =>
-          JSON.parse(l) as {
-            asset: { hostname: string | null };
-            scope: { in_scope: boolean | null };
-          },
-      );
-    const scopeOf = (h: string | null) => [
-      ...new Set(
-        rows.filter((r) => r.asset.hostname === h).map((r) => r.scope.in_scope),
-      ),
-    ];
-    expect(scopeOf("app.example.com")).toEqual([true]);
-    expect(scopeOf("other.example.com")).toEqual([false]);
-    expect(scopeOf(null)).toEqual([null]);
   });
 
   it("selon --export-select : all écrit toute la file, judged garde IN_DEPTH et écarte REJECT", async () => {

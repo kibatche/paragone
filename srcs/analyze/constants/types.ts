@@ -1,6 +1,5 @@
 import * as parser from "@babel/parser";
 import type { File, SourceLocation } from "@babel/types";
-import { type Visitor } from "@babel/traverse";
 import type { Lead } from "./lead";
 
 export type Position = SourceLocation["start"];
@@ -19,8 +18,3 @@ export interface AnalyzerParams {
   source: string;
   filePath: string;
 }
-
-export type Analyzer = (
-  params: AnalyzerParams,
-  matchesReturn: AnalyzerMatch[],
-) => Visitor;

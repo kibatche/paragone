@@ -16,6 +16,7 @@ import { dedupKey } from "../analyze/taint/taint_report";
 import { FILE_LABEL } from "./constants";
 import { compressContent } from "./content";
 import { getDatabase, readCount, withContext } from "./db";
+import { whereClause } from "./sql";
 import type {
   FileFilters,
   FileIdentity,
@@ -281,10 +282,6 @@ function pageOf(
     $limit: Math.min(Math.max(limit ?? 200, 1), 1000),
     $offset: Math.max(offset ?? 0, 0),
   };
-}
-
-function whereClause(where: string[]): string {
-  return where.length ? ` WHERE ${where.join(" AND ")}` : "";
 }
 
 function fileWhere(filters: FileFilters): { where: string[]; args: Bindings } {

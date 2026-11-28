@@ -2,7 +2,10 @@ import { basename, join } from "node:path";
 import { IMPACT_CLASSES } from "../analyze/constants/lead";
 import * as z from "zod";
 import {
+  DEFAULT_BATCH,
   DEFAULT_PUBLIC_DIR,
+  DEFAULT_SERVE_HOST,
+  DEFAULT_SERVE_PORT,
   PARAGONE_CONFIG_NAME,
   PARAGONE_DB_NAME,
   PARAGONE_DB_SHM_NAME,
@@ -11,32 +14,9 @@ import {
   PARAGONE_LOG_JSONL_NAME,
   PARAGONE_LOG_TXT_NAME,
   EXPORT_SELECTS,
-  type ExportSelect,
 } from "./constants";
 import { isDirectory, isFile } from "../path_utils/path_utils";
 import { isClassesCorrect } from "./check_arguments";
-
-/**Lié à la CLI */
-export interface CliOptions {
-  projectPath?: string;
-  projectName?: string;
-  analyzeDir?: string[];
-  analyzeJxscout?: string[];
-  analyzeKatana?: string[];
-  classes?: string[];
-  scan: boolean;
-  judge?: boolean;
-  batch?: string;
-  reset?: boolean;
-  noninteractive?: boolean;
-  jsonl?: string;
-  exportSelect?: ExportSelect;
-  serve?: boolean;
-  host?: string;
-  port?: string;
-  cors?: string[];
-  public?: string;
-}
 
 /** Liés à Zod */
 
@@ -90,9 +70,9 @@ const OriginSchema = z
   );
 
 export const PersistentConfigSchema = z.object({
-  batch: z.coerce.number().int().gt(0).lt(10).default(1),
-  port: z.coerce.number().gt(1000).lt(65535).default(7331),
-  host: z.ipv4().or(z.ipv6()).default("127.0.0.1"),
+  batch: z.coerce.number().int().gt(0).lt(10).default(DEFAULT_BATCH),
+  port: z.coerce.number().gt(1000).lt(65535).default(DEFAULT_SERVE_PORT),
+  host: z.ipv4().or(z.ipv6()).default(DEFAULT_SERVE_HOST),
   cors: z.array(OriginSchema).default([]),
   public: z
     .string()
@@ -151,8 +131,6 @@ export type ScanSources = Pick<
   z.output<typeof ProjectInputSchema>,
   "analyzeDir" | "analyzeJxscout" | "analyzeKatana"
 >;
-
-export type PersistentConfig = z.infer<typeof PersistentConfigSchema>;
 
 /** Ce que le fichier de configuration conserve d'un run à l'autre */
 export const DiskConfigSchema = PersistentConfigSchema.extend({
